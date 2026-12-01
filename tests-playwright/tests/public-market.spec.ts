@@ -164,3 +164,29 @@ test('Flat and missing changes are excluded from both mover lists',async({page})
   await expect(page.getByRole('heading',{name:'The past 24 hours'})).toBeVisible()
   await expect(page.locator('.reading article')).toContainText('1 finished flat')
 })
+
+test('Live quotes retain their timestamp through an outage and recover on the next refresh', async ({page})=>{
+  const start = new Date('2026-12-01T12:00:00Z')
+  await page.clock.install({time:start})
+  let offline=false
+  let price=100
+  let timestamp=start.toISOString()
+  await page.route('**/api/public/market', route => offline
+    ? route.fulfill({status:503,body:''})
+    : route.fulfill({json:[{name:'Bitcoin',symbol:'BTC',price,change:0,updated:timestamp}]}))
+  await page.goto('/')
+  const source=page.getByTestId('source')
+  await expect(source).toContainText('CoinMarketCap')
+  const originalTime=(await source.innerText()).split(' · ')[1]
+  offline=true
+  await page.clock.fastForward('11:00')
+  await expect(source).toHaveText('Delayed · '+originalTime)
+  await expect(page.locator('.quotes tbody')).toContainText('$100.00')
+  offline=false
+  price=125
+  timestamp=new Date(start.getTime()+16*60_000).toISOString()
+  await page.clock.fastForward('05:00')
+  await expect(source).toContainText('CoinMarketCap')
+  await expect(source).not.toContainText(originalTime)
+  await expect(page.locator('.quotes tbody')).toContainText('$125.00')
+})

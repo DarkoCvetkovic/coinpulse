@@ -178,6 +178,18 @@ jobs:
         working-directory: tests-playwright
         run: npm test
 
+      - name: Save visual comparison evidence
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: mobile-visual-diffs
+          path: |
+            tests-playwright/tests/mobile-quality.spec.ts-snapshots/
+            tests-playwright/test-results/**/*-actual.png
+            tests-playwright/test-results/**/*-diff.png
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Protect public HTML report
         id: protect_report
         if: always()

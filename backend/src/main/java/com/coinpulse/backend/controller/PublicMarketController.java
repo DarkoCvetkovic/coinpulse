@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,13 +15,20 @@ import java.util.List;
 @RestController
 public class PublicMarketController {
     public record Coin(String name, String symbol, double price, Double change, String updated) {}
+    private final Clock clock;
     private final String key;
     private final RestClient client;
     private List<Coin> snapshot = List.of();
     private Instant nextAttempt = Instant.MIN;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public PublicMarketController(@Value("${CMC_API_KEY:}") String key,
                                   @Value("${coinpulse.market.base-url:https://pro-api.coinmarketcap.com}") String baseUrl) {
+        this(key, baseUrl, Clock.systemUTC());
+    }
+
+    public PublicMarketController(String key, String baseUrl, Clock clock) {
+        this.clock = clock;
         this.key = key;
         var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(3000);
@@ -31,8 +39,9 @@ public class PublicMarketController {
 
     @GetMapping("/api/public/market")
     public synchronized List<Coin> market() {
-        if (!Instant.now().isBefore(nextAttempt)) {
-            nextAttempt = Instant.now().plusSeconds(300);
+        Instant now = clock.instant();
+        if (!now.isBefore(nextAttempt)) {
+            nextAttempt = now.plusSeconds(300);
             try {
                 var request = client.get().uri((key.isBlank() ? "/public-api" : "") + "/v3/cryptocurrency/listings/latest?limit=20&convert=USD");
                 if (!key.isBlank()) request.header("X-CMC_PRO_API_KEY", key);

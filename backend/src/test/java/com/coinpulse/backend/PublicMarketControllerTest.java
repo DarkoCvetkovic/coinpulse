@@ -8,6 +8,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.net.InetSocketAddress;
+import java.time.Clock;
+import java.time.Instant;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -94,5 +98,36 @@ class PublicMarketControllerTest {
                 """);
         assertThatThrownBy(market::market).isInstanceOfSatisfying(ResponseStatusException.class,
                 error -> assertThat(error.getStatusCode().value()).isEqualTo(503));
+    }
+
+    @Test
+    void retainsTheLastQuoteDuringAnOutageAndRefreshesAfterBackoff() {
+        Clock clock = mock(Clock.class);
+        Instant first = Instant.parse("2026-12-01T12:00:00Z");
+        Instant recovered = first.plusSeconds(600);
+        when(clock.instant()).thenReturn(first, first.plusSeconds(300), first.plusSeconds(599), recovered);
+        market = new PublicMarketController("", "http://127.0.0.1:" + upstream.getAddress().getPort(), clock);
+        upstream.createContext("/public-api/v3/cryptocurrency/listings/latest", exchange -> {
+            int attempt = calls.incrementAndGet();
+            if (attempt == 2) {
+                exchange.sendResponseHeaders(503, -1);
+                exchange.close();
+                return;
+            }
+            byte[] bytes = """
+                    {"data":[{"name":"Bitcoin","symbol":"BTC","quote":[{"symbol":"USD","price":%d,"last_updated":"%s"}]}]}
+                    """.formatted(attempt == 1 ? 100 : 125, attempt == 1 ? first : recovered).getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (var stream = exchange.getResponseBody()) { stream.write(bytes); }
+        });
+        upstream.start();
+        var initial = market.market();
+        assertThat(initial).containsExactly(new PublicMarketController.Coin("Bitcoin", "BTC", 100, null, first.toString()));
+        assertThat(market.market()).isEqualTo(initial);
+        assertThat(market.market()).isEqualTo(initial);
+        assertThat(calls.get()).isEqualTo(2);
+        assertThat(market.market()).containsExactly(new PublicMarketController.Coin("Bitcoin", "BTC", 125, null, recovered.toString()));
+        assertThat(calls.get()).isEqualTo(3);
     }
 }
