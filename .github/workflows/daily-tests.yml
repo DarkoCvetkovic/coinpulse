@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: daily-tests
+  group: daily-tests-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -34,6 +34,14 @@ jobs:
 
       - name: Build and run tests
         run: ./mvnw -B -ntp verify
+
+      - name: Upload backend coverage
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: backend-coverage
+          path: backend/target/site/jacoco/
+          retention-days: 14
 
       - name: Upload test reports
         if: failure()
@@ -65,7 +73,15 @@ jobs:
         run: npm ci
 
       - name: Run unit tests
-        run: npm run test:unit
+        run: npm run test:unit:coverage
+
+      - name: Upload frontend coverage
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/
+          retention-days: 14
 
   cypress:
     name: Cypress E2E
@@ -162,6 +178,18 @@ jobs:
         working-directory: tests-playwright
         run: npm test
 
+      - name: Save visual comparison evidence
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: mobile-visual-diffs
+          path: |
+            tests-playwright/tests/mobile-quality.spec.ts-snapshots/
+            tests-playwright/test-results/**/*-actual.png
+            tests-playwright/test-results/**/*-diff.png
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Protect public HTML report
         id: protect_report
         if: always()
@@ -257,8 +285,8 @@ jobs:
     name: Publish live reports
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [cypress, playwright, selenium, jmeter]
-    if: always()
+    needs: [backend-unit, frontend-unit, cypress, playwright, selenium, jmeter]
+    if: always() && (github.ref_name == 'main' || github.ref_name == 'feat/guest-market-regression')
     permissions:
       contents: write
       pages: write
@@ -303,6 +331,25 @@ jobs:
           name: jmeter-dashboard
           path: .reports/jmeter
 
+      - name: Download backend coverage
+        continue-on-error: true
+        uses: actions/download-artifact@v5
+        with:
+          name: backend-coverage
+          path: .reports/backend
+
+      - name: Download frontend coverage
+        continue-on-error: true
+        uses: actions/download-artifact@v5
+        with:
+          name: frontend-coverage
+          path: .reports/frontend
+
+      - name: Summarize this run
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        run: python3 .github/scripts/quality-summary.py
+
       - name: Check reports for passwords
         env:
           STANDARD_PASSWORD: ${{ secrets.STANDARD_PASSWORD }}
@@ -314,16 +361,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p .pages/reports
-          cp .github/pages/reports/index.html .pages/reports/index.html
-          for suite in cypress playwright selenium jmeter; do
+          destination=.pages/reports
+          if [ "$GITHUB_REF_NAME" != main ]; then destination=.pages/reports/preview; fi
+          mkdir -p "$destination"
+          if [ "$GITHUB_REF_NAME" = main ]; then
+            cp .github/pages/reports/index.html "$destination/index.html"
+          fi
+          for suite in cypress playwright selenium jmeter backend frontend; do
             if [ -f ".reports/$suite/index.html" ]; then
-              rm -rf ".pages/reports/$suite"
-              cp -a ".reports/$suite" ".pages/reports/$suite"
-            else
-              echo "No new $suite report, keeping the published version"
+              rm -rf "$destination/$suite"
+              cp -a ".reports/$suite" "$destination/$suite"
             fi
           done
+          cp .reports/quality.json "$destination/quality.json"
           touch .pages/.nojekyll
           cd .pages
           git config user.name 'github-actions[bot]'
@@ -351,7 +401,7 @@ jobs:
         jmeter,
         publish-reports,
       ]
-    if: always()
+    if: always() && github.ref == 'refs/heads/main'
     steps:
       - name: Compose the report
         id: report

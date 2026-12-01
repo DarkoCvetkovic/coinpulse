@@ -16,7 +16,13 @@ runs:
         java-version: '21'
         cache: maven
 
+    - name: Serve deterministic market quotes
+      shell: bash
+      run: nohup python3 .github/fixtures/market-server.py > /tmp/coinpulse-market.log 2>&1 &
+
     - name: Start the backend
+      env:
+        COINPULSE_MARKET_BASEURL: http://127.0.0.1:18181
       shell: bash
       working-directory: backend
       run: nohup ./mvnw -B -ntp spring-boot:run > backend.log 2>&1 &

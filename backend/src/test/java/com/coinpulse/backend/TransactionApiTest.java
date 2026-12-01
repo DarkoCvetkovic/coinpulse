@@ -6,6 +6,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.contains;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -102,5 +104,47 @@ class TransactionApiTest extends BaseApiTest {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(10)));
+    }
+
+    private long createFor(String authorization) throws Exception {
+        var response = mockMvc.perform(post("/api/transactions")
+                        .header(HttpHeaders.AUTHORIZATION, authorization)
+                        .contentType(MediaType.APPLICATION_JSON).content(NEW_TRANSACTION_JSON))
+                .andExpect(status().isCreated()).andReturn().getResponse();
+        return objectMapper.readTree(response.getContentAsString()).get("id").longValue();
+    }
+
+    @Test
+    void editsAndDeletesAnOwnedTransactionAndUpdatesThePortfolioExport() throws Exception {
+        String authorization = "Bearer " + loginToken("standard_user", "Test123!");
+        long id = createFor(authorization);
+        String updated = NEW_TRANSACTION_JSON.replace("0.5", "1.75");
+        mockMvc.perform(put("/api/transactions/{id}", id).header(HttpHeaders.AUTHORIZATION, authorization)
+                        .contentType(MediaType.APPLICATION_JSON).content(updated))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.amount").value(1.75));
+        String amounts = "$[?(@.id == " + id + ")].amount";
+        mockMvc.perform(get("/api/portfolio/export?format=json").header(HttpHeaders.AUTHORIZATION, authorization))
+                .andExpect(status().isOk()).andExpect(jsonPath(amounts, contains(1.75)));
+        mockMvc.perform(delete("/api/transactions/{id}", id).header(HttpHeaders.AUTHORIZATION, authorization))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/portfolio/export?format=json").header(HttpHeaders.AUTHORIZATION, authorization))
+                .andExpect(status().isOk()).andExpect(jsonPath(amounts).isEmpty());
+        mockMvc.perform(delete("/api/transactions/{id}", id).header(HttpHeaders.AUTHORIZATION, authorization))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void rejectedChangesLeaveTheOwnersPortfolioIntact() throws Exception {
+        String owner = "Bearer " + loginToken("standard_user", "Test123!");
+        long id = createFor(owner);
+        String other = "Bearer " + loginToken("admin", "Admin123!");
+        mockMvc.perform(put("/api/transactions/{id}", id).header(HttpHeaders.AUTHORIZATION, other)
+                        .contentType(MediaType.APPLICATION_JSON).content(NEW_TRANSACTION_JSON.replace("0.5", "2.0")))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(put("/api/transactions/{id}", id).header(HttpHeaders.AUTHORIZATION, owner)
+                        .contentType(MediaType.APPLICATION_JSON).content(NEW_TRANSACTION_JSON.replace("0.5", "-1")))
+                .andExpect(status().isUnprocessableEntity());
+        mockMvc.perform(get("/api/portfolio/export?format=json").header(HttpHeaders.AUTHORIZATION, owner))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[?(@.id == " + id + ")].amount", contains(0.5)));
     }
 }

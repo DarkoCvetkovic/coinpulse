@@ -13,8 +13,30 @@ import NotFoundPage from '../pages/NotFoundPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition
+    if (to.meta.publicView && to.path !== from.path) return { top: 0 }
+  },
   routes: [
-    { path: '/', redirect: { name: 'dashboard' } },
+    {
+      path: '/',
+      name: 'public-market',
+      component: () => import('../pages/PublicMarket.vue'),
+      meta: { hideChrome: true, publicView: true },
+    },
+    ...[
+      '/asset/:symbol',
+      '/briefing',
+      '/guide',
+      '/movers',
+      '/converter',
+      '/news',
+      ...informationPages.map((p) => p.path),
+    ].map((path) => ({
+      path,
+      component: () => import('../pages/PublicMarket.vue'),
+      meta: { hideChrome: true, publicView: true },
+    })),
     {
       path: '/login',
       name: 'login',
@@ -93,3 +115,37 @@ router.beforeEach((to) => {
 })
 
 export default router
+import { marketPages, informationPages, assetPage } from '../marketPages'
+import demo from '../assets/demo-market.json'
+
+router.afterEach((route) => {
+  const path = route.path.replace(/\/$/, '') || '/'
+  const coin = demo.find((c) => path === '/asset/' + c.symbol)
+  const page =
+    [...marketPages, ...informationPages].find((p) => path === p.path) || (coin && assetPage(coin))
+  document.title = page ? page.title + ' | CoinPulse' : 'CoinPulse'
+  for (const [selector, tag, attributes] of [
+    ['meta[name="description"]', 'meta', { name: 'description', content: page?.description }],
+    [
+      'link[rel="canonical"]',
+      'link',
+      {
+        rel: 'canonical',
+        href:
+          page &&
+          'https://darkocvetkovic.github.io/coinpulse/' + path.slice(1) + (path === '/' ? '' : '/'),
+      },
+    ],
+  ]) {
+    let element = document.head.querySelector(selector)
+    if (!page) {
+      element?.remove()
+      continue
+    }
+    if (!element) {
+      element = document.createElement(tag)
+      document.head.append(element)
+    }
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value)
+  }
+})
