@@ -14,7 +14,17 @@ import NotFoundPage from '../pages/NotFoundPage.vue'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/', redirect: { name: 'dashboard' } },
+    {
+      path: '/',
+      name: 'public-market',
+      component: () => import('../pages/PublicMarket.vue'),
+      meta: { hideChrome: true, publicView: true },
+    },
+    ...['/asset/:symbol', '/briefing', '/guide'].map((path) => ({
+      path,
+      component: () => import('../pages/PublicMarket.vue'),
+      meta: { hideChrome: true, publicView: true },
+    })),
     {
       path: '/login',
       name: 'login',

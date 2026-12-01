@@ -12,7 +12,7 @@ const route = useRoute()
     <main class="app-main">
       <RouterView />
     </main>
-    <AppFooter />
+    <AppFooter v-if="!route.meta.publicView" />
   </div>
 </template>
 

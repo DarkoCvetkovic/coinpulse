@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: daily-tests
+  group: daily-tests-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -258,7 +258,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: [cypress, playwright, selenium, jmeter]
-    if: always()
+    if: always() && github.ref == 'refs/heads/main'
     permissions:
       contents: write
       pages: write
@@ -351,7 +351,7 @@ jobs:
         jmeter,
         publish-reports,
       ]
-    if: always()
+    if: always() && github.ref == 'refs/heads/main'
     steps:
       - name: Compose the report
         id: report

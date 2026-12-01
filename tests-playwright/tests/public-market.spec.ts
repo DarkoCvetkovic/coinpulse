@@ -1,0 +1,54 @@
+import { expect, test } from '@playwright/test'
+
+test.use({ storageState: { cookies: [], origins: [] } })
+for (const width of [360, 390, 1280]) {
+  test('Guest market navigation at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.route('**/api/public/market', r => r.fulfill({ status: 503, body: '' }))
+    await page.goto('/')
+    await expect(page.getByTestId('source')).toContainText('Demo')
+    await expect(page.getByRole('heading', { name: 'Market pulse.' })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await page.getByTestId('asset-search').fill('bitcoin')
+    await page.getByTestId('star-BTC').click()
+    await page.reload()
+    await page.getByTestId('tab-Watchlist').click()
+    await expect(page.getByTestId('select-BTC')).toBeVisible()
+    await page.getByTestId('tab-Holdings').click()
+    await page.getByTestId('units').fill('2')
+    await page.getByTestId('save-units').click()
+    await expect(page.getByText('BTC · 2 units')).toBeVisible()
+    await page.getByTestId('tab-Compare').click()
+    await expect(page.getByRole('meter')).toHaveCount(2)
+    await expect(page.getByRole('link', { name: /QA portfolio/i })).toHaveCount(0)
+  })
+}
+test('Provider timestamp marks stale snapshots', async ({ page }) => {
+  await page.route('**/api/public/market', r =>
+    r.fulfill({
+      json: [
+        { name: 'Bitcoin', symbol: 'BTC', price: 2, change: null, updated: '2020-01-01T00:00:00Z' },
+      ],
+    }),
+  )
+  await page.goto('/')
+  await expect(page.getByTestId('source')).toContainText('Delayed')
+  await expect(page.getByText('Unavailable over 24 hours')).toBeVisible()
+})
+test('Market brief, asset deep link, guide and promotion', async ({ page }) => {
+  await page.route('**/api/public/market', r => r.fulfill({ status: 503, body: '' }))
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Open planner' })).toHaveAttribute(
+    'href',
+    'https://www.worldtimehelp.com/',
+  )
+  await page.getByTestId('select-BTC').click()
+  await expect(page).toHaveURL(/asset\/BTC$/)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Bitcoin.' })).toBeVisible()
+  await page.getByRole('button', { name: 'Add to watchlist' }).click()
+  await page.getByRole('link', { name: 'Market brief', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Largest moves by magnitude' })).toBeVisible()
+  await page.getByRole('link', { name: 'Field guide', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Tracking a position' })).toBeVisible()
+})
