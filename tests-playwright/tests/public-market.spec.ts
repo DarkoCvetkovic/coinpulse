@@ -1,12 +1,13 @@
+import { serveMarketQuotes } from '../fixtures/market-quotes'
 import { expect, test } from '@playwright/test'
 
 test.use({ storageState: { cookies: [], origins: [] } })
 for (const width of [360, 390, 1280]) {
   test('Guest market navigation at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
-    await page.route('**/api/public/market', r => r.fulfill({ status: 503, body: '' }))
+    await serveMarketQuotes(page)
     await page.goto('/')
-    await expect(page.getByTestId('source')).toContainText('Demo')
+    await expect(page.getByTestId('source')).toContainText('CoinMarketCap')
     await expect(page.getByRole('heading', { name: 'Market pulse.' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await page.getByTestId('asset-search').fill('bitcoin')
@@ -36,7 +37,7 @@ test('Provider timestamp marks stale snapshots', async ({ page }) => {
   await expect(page.getByText('Unavailable over 24 hours')).toBeVisible()
 })
 test('Market brief, asset deep link, guide and promotion', async ({ page }) => {
-  await page.route('**/api/public/market', r => r.fulfill({ status: 503, body: '' }))
+  await serveMarketQuotes(page)
   await page.goto('/')
   await expect(page.getByRole('link', { name: 'Open planner' })).toHaveAttribute(
     'href',
@@ -110,7 +111,7 @@ for(const [path,heading] of [['privacy','Saved on your device'],['disclaimer','P
 }
 
 test('Invalid asset, empty search and removal of the last watchlist entry', async ({page})=>{
-  await page.route('**/api/public/market',r=>r.fulfill({status:503,body:''}))
+  await serveMarketQuotes(page)
   await page.goto('/asset/NO_SUCH_SYMBOL')
   await expect(page.getByRole('heading',{name:'Asset unavailable'})).toBeVisible()
   await page.getByRole('link',{name:'← Market overview'}).click()
@@ -193,7 +194,7 @@ test('Live quotes retain their timestamp through an outage and recover on the ne
 
 test('Position editor stays compact and restores the quantity for each selected asset', async ({page})=>{
   await page.setViewportSize({width:1920,height:1080})
-  await page.route('**/api/public/market',r=>r.fulfill({status:503,body:''}))
+  await serveMarketQuotes(page)
   await page.goto('/')
   await page.getByTestId('tab-Holdings').click()
   const asset=page.getByTestId('primary'), units=page.getByTestId('units')
@@ -217,4 +218,24 @@ test('Guest can return to public markets from login and from an unknown address'
     await page.getByTestId(id).click()
     await expect(page.getByRole('heading',{name:'Market pulse.'})).toBeVisible()
   }
+})
+
+test('First visit during an outage, retry, and offline reload', async ({ page }) => {
+  let offline = true
+  const updated = new Date().toISOString()
+  await page.route('**/api/public/market', route => offline
+    ? route.fulfill({ status: 503 })
+    : route.fulfill({ json: [{ name: 'Bitcoin', symbol: 'BTC', price: 321, change: 1, updated }] }))
+  await page.goto('/')
+  const source = page.getByTestId('source')
+  await expect(source).toContainText('currently unavailable')
+  await expect(page.locator('.quotes')).toHaveCount(0)
+  offline = false
+  await page.getByRole('button', { name: 'Retry prices' }).click()
+  await expect(source).toContainText('CoinMarketCap')
+  const stamp = (await source.innerText()).split(' · ')[1]
+  offline = true
+  await page.reload()
+  await expect(source).toHaveText('Delayed · ' + stamp)
+  await expect(page.locator('.quotes tbody')).toContainText('$321.00')
 })

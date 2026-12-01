@@ -1,0 +1,82 @@
+[
+  {
+    "name": "Bitcoin",
+    "symbol": "BTC"
+  },
+  {
+    "name": "Ethereum",
+    "symbol": "ETH"
+  },
+  {
+    "name": "Tether",
+    "symbol": "USDT"
+  },
+  {
+    "name": "BNB",
+    "symbol": "BNB"
+  },
+  {
+    "name": "Solana",
+    "symbol": "SOL"
+  },
+  {
+    "name": "XRP",
+    "symbol": "XRP"
+  },
+  {
+    "name": "USD Coin",
+    "symbol": "USDC"
+  },
+  {
+    "name": "Cardano",
+    "symbol": "ADA"
+  },
+  {
+    "name": "Dogecoin",
+    "symbol": "DOGE"
+  },
+  {
+    "name": "TRON",
+    "symbol": "TRX"
+  },
+  {
+    "name": "Avalanche",
+    "symbol": "AVAX"
+  },
+  {
+    "name": "Chainlink",
+    "symbol": "LINK"
+  },
+  {
+    "name": "Polkadot",
+    "symbol": "DOT"
+  },
+  {
+    "name": "Polygon",
+    "symbol": "MATIC"
+  },
+  {
+    "name": "Shiba Inu",
+    "symbol": "SHIB"
+  },
+  {
+    "name": "Litecoin",
+    "symbol": "LTC"
+  },
+  {
+    "name": "Uniswap",
+    "symbol": "UNI"
+  },
+  {
+    "name": "Cosmos",
+    "symbol": "ATOM"
+  },
+  {
+    "name": "Terra Classic",
+    "symbol": "LUNC"
+  },
+  {
+    "name": "FTX Token",
+    "symbol": "FTT"
+  }
+]

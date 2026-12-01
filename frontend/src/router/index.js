@@ -116,11 +116,11 @@ router.beforeEach((to) => {
 
 export default router
 import { marketPages, informationPages, assetPage } from '../marketPages'
-import demo from '../assets/demo-market.json'
+import assets from '../assets/asset-directory.json'
 
 router.afterEach((route) => {
   const path = route.path.replace(/\/$/, '') || '/'
-  const coin = demo.find((c) => path === '/asset/' + c.symbol)
+  const coin = assets.find((c) => path === '/asset/' + c.symbol)
   const page =
     [...marketPages, ...informationPages].find((p) => path === p.path) || (coin && assetPage(coin))
   document.title = page ? page.title + ' | CoinPulse' : 'CoinPulse'

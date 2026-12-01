@@ -1,3 +1,4 @@
+import { serveMarketQuotes } from '../fixtures/market-quotes'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
@@ -11,7 +12,7 @@ test('Mobile navigation, price table and privacy dialog are accessible and fit t
   page,
   browserName,
 }) => {
-  await page.route('**/api/public/market', route => route.fulfill({ status: 503, body: '' }))
+  await serveMarketQuotes(page)
   await page.goto('/')
   const header = page.getByRole('navigation', { name: 'Main navigation' })
   const quotes = page.getByRole('table', { name: 'Market quotes in US dollars' })

@@ -39,7 +39,7 @@ export const marketPages = [
     title: 'Field guide',
     heading: 'Field guide',
     description:
-      'Learn how CoinPulse measures daily price changes, market breadth and position value, and how to distinguish simulated and delayed quotes.',
+      'Learn how CoinPulse measures daily price changes, market breadth and position value, and how to recognize delayed quotes.',
   },
 ]
 
@@ -102,7 +102,7 @@ export const informationPages = [
     sections: [
       [
         'Prices and timestamps',
-        'Read the source label alongside each quote. Demo prices are simulated, and a delayed quote keeps its original timestamp.',
+        'Read the source label alongside each quote. A delayed quote keeps its original timestamp.',
       ],
       [
         'Conversions and holdings',
@@ -114,6 +114,6 @@ export const informationPages = [
       ],
     ],
     description:
-      'CoinPulse provides market information for educational use. Quotes can be delayed and demo prices are simulated. Conversions and position values are estimates that exclude fees and spreads. Verify prices with your trading venue before making a decision. CoinPulse does not provide investment advice or execute real trades.',
+      'CoinPulse provides market information for educational use. Quotes can be delayed. Conversions and position values are estimates that exclude fees and spreads. Verify prices with your trading venue before making a decision. CoinPulse does not provide investment advice or execute real trades.',
   },
 ]
