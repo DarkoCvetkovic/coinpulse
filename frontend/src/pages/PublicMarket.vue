@@ -2,16 +2,36 @@
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import news from '../assets/news.json'
-import demo from '../assets/demo-market.json'
 import { marketPages, informationPages } from '../marketPages'
 import './public.css'
 const licenseUrl = import.meta.env.BASE_URL + 'licenses/bitcoin-optech.txt'
 const amount = ref(1)
 const targetCurrency = ref('USD')
-const coins = ref(demo),
+const snapshotKey = 'coinpulse-provider-quotes-v1'
+function validQuotes(data) {
+  return (
+    Array.isArray(data) &&
+    data.length > 0 &&
+    data.every(
+      (c) =>
+        typeof c?.name === 'string' &&
+        c.name.length &&
+        typeof c.symbol === 'string' &&
+        c.symbol.length &&
+        Number.isFinite(c.price) &&
+        c.price > 0 &&
+        (c.change == null || Number.isFinite(c.change)) &&
+        typeof c.updated === 'string' &&
+        Number.isFinite(Date.parse(c.updated))
+    )
+  )
+}
+const savedQuotes = load(snapshotKey, [])
+const loading = ref(false)
+const coins = ref(validQuotes(savedQuotes) ? savedQuotes : []),
   query = ref(''),
   tab = ref('Market'),
-  selected = ref('BTC'),
+  selected = ref(coins.value[0]?.symbol ?? 'BTC'),
   peer = ref('ETH'),
   units = ref(null),
   live = ref(false),
@@ -114,32 +134,37 @@ const price = (n) =>
   })
 const change = (n) => (n == null ? 'Unavailable' : (n > 0 ? '+' : '') + n.toFixed(2) + '%')
 const status = computed(() => {
-  if (!live.value) return 'Demo prices · simulated market'
+  if (!coins.value.length)
+    return loading.value ? 'Loading market prices…' : 'Market prices are currently unavailable.'
   const time = Math.min(...coins.value.map((c) => Date.parse(c.updated)))
   return (
-    (now.value - time > 600000 ? 'Delayed' : 'CoinMarketCap') +
+    (!live.value || now.value - time > 600000 ? 'Delayed' : 'CoinMarketCap') +
     ' · ' +
     new Date(time).toLocaleString()
   )
 })
 async function refresh() {
+  if (loading.value) return
+  loading.value = true
   try {
     const r = await fetch((import.meta.env.VITE_API_BASE_URL || '') + '/api/public/market', {
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(20000),
     })
-    if (!r.ok) return
+    if (!r.ok) throw new Error(String(r.status))
     const data = await r.json()
-    if (
-      !Array.isArray(data) ||
-      !data.length ||
-      !data.every((c) => Number.isFinite(c.price) && Number.isFinite(Date.parse(c.updated)))
-    )
-      return
+    if (!validQuotes(data)) throw new Error('Invalid market response')
     coins.value = data
     selected.value = active.value.symbol
     live.value = true
+    try {
+      localStorage.setItem(snapshotKey, JSON.stringify(data))
+    } catch {
+      /* Storage is optional. */
+    }
   } catch {
-    /* The last snapshot retains its original timestamp. */
+    live.value = false
+  } finally {
+    loading.value = false
   }
 }
 let timer, clock
@@ -167,7 +192,22 @@ onUnmounted(() => {
         >
       </nav>
     </header>
-    <template v-if="path === '/'">
+    <section
+      v-if="
+        !coins.length &&
+        (['/', '/movers', '/converter', '/briefing'].includes(path) || path.startsWith('/asset/'))
+      "
+      class="reading"
+    >
+      <h1>
+        {{ marketPages.find((page) => page.path === path)?.heading ?? route.params.symbol
+        }}<span>.</span>
+      </h1>
+      <p data-testid="source" role="status">{{ status }}</p>
+      <button v-if="!loading" type="button" @click="refresh">Retry prices</button>
+      <p><RouterLink to="/news">Read the latest crypto news →</RouterLink></p>
+    </section>
+    <template v-else-if="path === '/'">
       <h1>Market pulse<span>.</span></h1>
       <p class="muted" data-testid="source">{{ status }}</p>
       <div class="ticker" aria-label="Selected quotes">
@@ -477,8 +517,8 @@ onUnmounted(() => {
           <h2>Where the figures come from</h2>
           <p>
             The server requests CoinMarketCap quotes at most once every five minutes. Delayed quotes
-            keep their original time. Demo prices are a simulated dataset for exploring the site and
-            running repeatable tests.
+            keep their original time. Your browser saves the last successful update so you can still
+            view it during an outage.
           </p>
         </article></template
       >
@@ -557,7 +597,7 @@ onUnmounted(() => {
         <p>Watchlists and holdings are saved in this browser.</p>
         <RouterLink to="/guide">Data and methodology</RouterLink>
         <RouterLink to="/login" data-testid="demo-login">Open QA demo →</RouterLink>
-        <a v-if="live" href="https://coinmarketcap.com/">Data by CoinMarketCap</a>
+        <a v-if="coins.length" href="https://coinmarketcap.com/">Data by CoinMarketCap</a>
       </div>
     </footer>
     <dialog ref="infoDialog" class="market-info-dialog" aria-labelledby="market-info-heading">
