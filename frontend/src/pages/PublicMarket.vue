@@ -2,7 +2,7 @@
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import demo from '../assets/demo-market.json'
-import { marketPages } from '../marketPages'
+import { marketPages, informationPages } from '../marketPages'
 import './public.css'
 const amount = ref(1)
 const targetCurrency = ref('USD')
@@ -17,6 +17,7 @@ const coins = ref(demo),
   notice = ref('')
 const route = useRoute()
 const path = computed(() => route.path.replace(/\/$/, '') || '/')
+const info = computed(() => informationPages.find((page) => page.path === path.value))
 const converted = computed(() => {
   const target =
     targetCurrency.value === 'USD'
@@ -316,7 +317,16 @@ onUnmounted(() => {
     </template>
     <div v-else class="reading">
       <RouterLink to="/">← Market overview</RouterLink>
-      <template v-if="path === '/movers'">
+      <template v-if="info"
+        ><h1>{{ info.heading }}<span>.</span></h1>
+        <article>
+          <p>{{ info.description }}</p>
+          <a v-if="path === '/contact'" href="https://www.linkedin.com/in/darkocvetkovic/"
+            >Contact the maintainer on LinkedIn ↗</a
+          >
+        </article></template
+      >
+      <template v-else-if="path === '/movers'">
         <h1>Gainers &amp; losers<span>.</span></h1>
         <p class="muted">{{ status }}</p>
         <p>Ranked by percentage change over 24 hours across the tracked market.</p>
@@ -459,7 +469,10 @@ onUnmounted(() => {
         }}</RouterLink>
       </div>
       <div>
-        <strong>About your data</strong>
+        <strong>Site information</strong
+        ><RouterLink v-for="page in informationPages" :key="page.path" :to="page.path">{{
+          page.title
+        }}</RouterLink>
         <p>Watchlists and holdings are saved in this browser.</p>
         <RouterLink to="/guide">Data and methodology</RouterLink>
         <RouterLink to="/login" data-testid="demo-login">Open QA demo →</RouterLink>

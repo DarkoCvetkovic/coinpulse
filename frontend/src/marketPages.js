@@ -49,3 +49,26 @@ export function assetPage(coin) {
       ') USD quote and 24-hour change, or save the asset to your watchlist.',
   }
 }
+export const informationPages = [
+  {
+    path: '/contact',
+    title: 'Contact us',
+    heading: 'Contact us',
+    description:
+      'Have a question about CoinPulse or a price that looks wrong? Contact Darko, the project maintainer. For a quote discrepancy, include the symbol, displayed price, source label and time.',
+  },
+  {
+    path: '/privacy',
+    title: 'Privacy',
+    heading: 'Privacy',
+    description:
+      'CoinPulse stores watchlist symbols and entered holdings in your browser. Clear this site’s browser data to remove them. The public market requests quotes from the CoinPulse API. The hosting and API providers receive connection information, including your IP address, when serving requests. The current advertising spaces display links to World Time Help. Following an external link takes you to that provider’s site.',
+  },
+  {
+    path: '/disclaimer',
+    title: 'Disclaimer',
+    heading: 'Market data disclaimer',
+    description:
+      'CoinPulse provides market information for educational use. Quotes can be delayed and demo prices are simulated. Conversions and position values are estimates that exclude fees and spreads. Verify prices with your trading venue before making a decision. CoinPulse does not provide investment advice or execute real trades.',
+  },
+]

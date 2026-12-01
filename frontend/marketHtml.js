@@ -1,8 +1,8 @@
 import fs from 'node:fs'
-import { marketPages, assetPage } from './src/marketPages.js'
+import { marketPages, informationPages, assetPage } from './src/marketPages.js'
 
 const coins = JSON.parse(fs.readFileSync(new URL('./src/assets/demo-market.json', import.meta.url)))
-const pages = [...marketPages, ...coins.map(assetPage)]
+const pages = [...marketPages, ...informationPages, ...coins.map(assetPage)]
 const escape = (value) =>
   value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 export function marketHtml() {
@@ -24,7 +24,7 @@ export function marketHtml() {
       this.emitFile({ type: 'asset', fileName: '404.html', source: template })
       for (const page of pages) {
         const directory =
-          page.path === '/' ? '<h2>Tracked coins</h2>' + links(pages.slice(marketPages.length)) : ''
+          page.path === '/' ? '<h2>Tracked coins</h2>' + links(coins.map(assetPage)) : ''
         const html = template
           .replace(
             '<title>CoinPulse</title>',
@@ -46,7 +46,7 @@ export function marketHtml() {
               '</p>' +
               directory +
               '<nav>' +
-              links(marketPages) +
+              links([...marketPages, ...informationPages]) +
               '</nav></main></div>'
           )
         if (page.path === '/') index.source = html

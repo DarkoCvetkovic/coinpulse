@@ -20,7 +20,14 @@ const router = createRouter({
       component: () => import('../pages/PublicMarket.vue'),
       meta: { hideChrome: true, publicView: true },
     },
-    ...['/asset/:symbol', '/briefing', '/guide', '/movers', '/converter'].map((path) => ({
+    ...[
+      '/asset/:symbol',
+      '/briefing',
+      '/guide',
+      '/movers',
+      '/converter',
+      ...informationPages.map((p) => p.path),
+    ].map((path) => ({
       path,
       component: () => import('../pages/PublicMarket.vue'),
       meta: { hideChrome: true, publicView: true },
@@ -103,13 +110,14 @@ router.beforeEach((to) => {
 })
 
 export default router
-import { marketPages, assetPage } from '../marketPages'
+import { marketPages, informationPages, assetPage } from '../marketPages'
 import demo from '../assets/demo-market.json'
 
 router.afterEach((route) => {
   const path = route.path.replace(/\/$/, '') || '/'
   const coin = demo.find((c) => path === '/asset/' + c.symbol)
-  const page = marketPages.find((p) => path === p.path) || (coin && assetPage(coin))
+  const page =
+    [...marketPages, ...informationPages].find((p) => path === p.path) || (coin && assetPage(coin))
   document.title = page ? page.title + ' | CoinPulse' : 'CoinPulse'
   for (const [selector, tag, attributes] of [
     ['meta[name="description"]', 'meta', { name: 'description', content: page?.description }],
