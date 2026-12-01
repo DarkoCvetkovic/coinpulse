@@ -1,15 +1,15 @@
 {
-  "run": 46648235857,
+  "run": 46650868310,
   "attempt": 1,
   "branch": "feat/guest-market-regression",
-  "commit": "a0b17094110736d35e7f077c3c598d9ae825ced2",
-  "date": "2026-12-01T12:46:13.125118+00:00",
+  "commit": "3d2d6b5bf5ace8b7876e2ad2e3aaa67924d688e5",
+  "date": "2026-12-01T13:02:36.471744+00:00",
   "suites": {
     "backend": {
       "status": "success",
       "report": true,
-      "covered": 444,
-      "total": 477
+      "covered": 453,
+      "total": 481
     },
     "frontend": {
       "status": "success",
@@ -26,8 +26,8 @@
     "playwright": {
       "status": "success",
       "report": true,
-      "expected": 275,
-      "total": 275,
+      "expected": 281,
+      "total": 281,
       "flaky": 0,
       "skipped": 0
     },
