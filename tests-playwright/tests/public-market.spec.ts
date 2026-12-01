@@ -47,8 +47,22 @@ test('Market brief, asset deep link, guide and promotion', async ({ page }) => {
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Bitcoin.' })).toBeVisible()
   await page.getByRole('button', { name: 'Add to watchlist' }).click()
-  await page.getByRole('link', { name: 'Market brief', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Market brief', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Largest moves by magnitude' })).toBeVisible()
-  await page.getByRole('link', { name: 'Field guide', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Field guide', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Tracking a position' })).toBeVisible()
+})
+
+test('Ranks movers and converts using the displayed snapshot', async ({ page }) => {
+  await page.route('**/api/public/market', r => r.fulfill({json:[
+    {symbol:'BTC',name:'Bitcoin',price:200,change:3,updated:new Date().toISOString()},
+    {symbol:'ETH',name:'Ethereum',price:50,change:-2,updated:new Date().toISOString()},
+  ]}))
+  await page.goto('/movers/')
+  await expect(page.getByRole('article').filter({has: page.getByRole('heading',{name:'Losers'})})).toContainText('Ethereum')
+  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Converter'}).click()
+  await page.getByLabel('Amount').fill('2')
+  await page.getByRole('combobox',{name:'To',exact:true}).selectOption('ETH')
+  await expect(page.locator('output')).toHaveText('8 ETH')
+  await expect(page).toHaveTitle('Converter | CoinPulse')
 })

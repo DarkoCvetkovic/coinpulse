@@ -2,7 +2,10 @@
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import demo from '../assets/demo-market.json'
+import { marketPages } from '../marketPages'
 import './public.css'
+const amount = ref(1)
+const targetCurrency = ref('USD')
 const coins = ref(demo),
   query = ref(''),
   tab = ref('Market'),
@@ -13,6 +16,15 @@ const coins = ref(demo),
   now = ref(Date.now()),
   notice = ref('')
 const route = useRoute()
+const path = computed(() => route.path.replace(/\/$/, '') || '/')
+const converted = computed(() => {
+  const target =
+    targetCurrency.value === 'USD'
+      ? 1
+      : coins.value.find((c) => c.symbol === targetCurrency.value)?.price
+  if (!Number.isFinite(amount.value) || amount.value < 0 || !active.value || !target) return null
+  return (amount.value * active.value.price) / target
+})
 const detail = computed(() =>
   coins.value.find((c) => c.symbol.toLowerCase() === String(route.params.symbol).toLowerCase())
 )
@@ -122,15 +134,26 @@ onUnmounted(() => {
   <div class="public">
     <header>
       <RouterLink to="/" class="wordmark">◈ CoinPulse</RouterLink>
-      <div class="desk-nav">
-        <RouterLink to="/">Markets</RouterLink><RouterLink to="/briefing">Market brief</RouterLink
-        ><RouterLink to="/guide">Field guide</RouterLink
-        >
-      </div>
+      <nav class="desk-nav" aria-label="Main navigation">
+        <RouterLink v-for="page in marketPages" :key="page.path" :to="page.path">{{
+          page.title
+        }}</RouterLink>
+      </nav>
     </header>
-    <template v-if="route.path === '/'">
+    <template v-if="path === '/'">
       <h1>Market pulse<span>.</span></h1>
       <p class="muted" data-testid="source">{{ status }}</p>
+      <div class="ticker" aria-label="Selected quotes">
+        <RouterLink
+          v-for="coin in coins.slice(0, 5)"
+          :key="coin.symbol"
+          :to="'/asset/' + coin.symbol"
+          ><strong>{{ coin.symbol }}</strong> {{ price(coin.price) }}
+          <span :class="coin.change < 0 ? 'down' : 'up'">{{
+            change(coin.change)
+          }}</span></RouterLink
+        >
+      </div>
       <div class="market-panels">
         <section>
           <small>MARKET SNAPSHOT</small>
@@ -171,6 +194,7 @@ onUnmounted(() => {
           <a href="https://www.worldtimehelp.com/">Open planner ↗</a>
         </aside>
       </div>
+      <h2 class="board-title">Price board</h2>
       <nav aria-label="Market views">
         <button
           v-for="t in ['Market', 'Watchlist', 'Compare', 'Holdings']"
@@ -292,7 +316,59 @@ onUnmounted(() => {
     </template>
     <div v-else class="reading">
       <RouterLink to="/">← Market overview</RouterLink>
-      <template v-if="route.path === '/guide'"
+      <template v-if="path === '/movers'">
+        <h1>Gainers &amp; losers<span>.</span></h1>
+        <p class="muted">{{ status }}</p>
+        <p>Ranked by percentage change over 24 hours across the tracked market.</p>
+        <div class="rank-columns">
+          <article
+            v-for="group in [
+              { title: 'Gainers', rows: ranked.filter((c) => c.change > 0) },
+              { title: 'Losers', rows: ranked.filter((c) => c.change < 0).reverse() },
+            ]"
+            :key="group.title"
+          >
+            <h2>{{ group.title }}</h2>
+            <ol>
+              <li v-for="coin in group.rows" :key="coin.symbol">
+                <RouterLink :to="'/asset/' + coin.symbol">{{ coin.name }}</RouterLink
+                ><b :class="coin.change < 0 ? 'down' : 'up'">{{ change(coin.change) }}</b>
+              </li>
+            </ol>
+            <p v-if="!group.rows.length">No qualifying assets in this snapshot.</p>
+          </article>
+        </div>
+      </template>
+      <template v-else-if="path === '/converter'">
+        <h1>Crypto converter<span>.</span></h1>
+        <p class="muted">{{ status }}</p>
+        <article class="converter">
+          <label>Amount<input v-model.number="amount" type="number" min="0" step="any" /></label>
+          <label
+            >From<select v-model="selected">
+              <option v-for="coin in coins" :key="coin.symbol">{{ coin.symbol }}</option>
+            </select></label
+          >
+          <label
+            >To<select v-model="targetCurrency">
+              <option>USD</option>
+              <option v-for="coin in coins" :key="coin.symbol">{{ coin.symbol }}</option>
+            </select></label
+          >
+          <output aria-live="polite">{{
+            converted === null
+              ? 'Enter a valid amount'
+              : converted.toLocaleString('en-US', { maximumSignificantDigits: 10 }) +
+                ' ' +
+                targetCurrency
+          }}</output>
+          <p>
+            Indicative value using the displayed quotes. Trading fees and exchange spreads are
+            excluded.
+          </p>
+        </article>
+      </template>
+      <template v-else-if="path === '/guide'"
         ><h1>Field guide<span>.</span></h1>
         <p class="dek">How to read the numbers on CoinPulse.</p>
         <article>
@@ -321,7 +397,7 @@ onUnmounted(() => {
           </p>
         </article></template
       >
-      <template v-else-if="route.path === '/briefing'"
+      <template v-else-if="path === '/briefing'"
         ><h1>Market brief<span>.</span></h1>
         <p class="muted">{{ status }}</p>
         <article>
@@ -366,9 +442,29 @@ onUnmounted(() => {
         <p>This symbol is outside the current market snapshot.</p></template
       >
     </div>
-    <footer>
-      <RouterLink to="/login" data-testid="demo-login">Open QA demo →</RouterLink>
-      <a v-if="live" href="https://coinmarketcap.com/">Data by CoinMarketCap</a>
+    <aside class="edition-ad" aria-label="House advertisement">
+      <small>HOUSE ADVERTISEMENT</small
+      ><a href="https://www.worldtimehelp.com/">Plan across time zones with World Time Help ↗</a>
+    </aside>
+    <footer class="market-footer">
+      <div>
+        <strong>◈ CoinPulse</strong>
+        <p>Cryptocurrency prices, tools and market analysis.</p>
+        <small>{{ status }}</small>
+      </div>
+      <div>
+        <strong>Explore</strong
+        ><RouterLink v-for="page in marketPages" :key="page.path" :to="page.path">{{
+          page.title
+        }}</RouterLink>
+      </div>
+      <div>
+        <strong>About your data</strong>
+        <p>Watchlists and holdings are saved in this browser.</p>
+        <RouterLink to="/guide">Data and methodology</RouterLink>
+        <RouterLink to="/login" data-testid="demo-login">Open QA demo →</RouterLink>
+        <a v-if="live" href="https://coinmarketcap.com/">Data by CoinMarketCap</a>
+      </div>
     </footer>
   </div>
 </template>

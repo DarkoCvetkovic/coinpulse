@@ -20,7 +20,7 @@ const router = createRouter({
       component: () => import('../pages/PublicMarket.vue'),
       meta: { hideChrome: true, publicView: true },
     },
-    ...['/asset/:symbol', '/briefing', '/guide'].map((path) => ({
+    ...['/asset/:symbol', '/briefing', '/guide', '/movers', '/converter'].map((path) => ({
       path,
       component: () => import('../pages/PublicMarket.vue'),
       meta: { hideChrome: true, publicView: true },
@@ -103,3 +103,36 @@ router.beforeEach((to) => {
 })
 
 export default router
+import { marketPages, assetPage } from '../marketPages'
+import demo from '../assets/demo-market.json'
+
+router.afterEach((route) => {
+  const path = route.path.replace(/\/$/, '') || '/'
+  const coin = demo.find((c) => path === '/asset/' + c.symbol)
+  const page = marketPages.find((p) => path === p.path) || (coin && assetPage(coin))
+  document.title = page ? page.title + ' | CoinPulse' : 'CoinPulse'
+  for (const [selector, tag, attributes] of [
+    ['meta[name="description"]', 'meta', { name: 'description', content: page?.description }],
+    [
+      'link[rel="canonical"]',
+      'link',
+      {
+        rel: 'canonical',
+        href:
+          page &&
+          'https://darkocvetkovic.github.io/coinpulse/' + path.slice(1) + (path === '/' ? '' : '/'),
+      },
+    ],
+  ]) {
+    let element = document.head.querySelector(selector)
+    if (!page) {
+      element?.remove()
+      continue
+    }
+    if (!element) {
+      element = document.createElement(tag)
+      document.head.append(element)
+    }
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value)
+  }
+})

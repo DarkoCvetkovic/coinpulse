@@ -46,8 +46,6 @@ jobs:
         working-directory: frontend
         run: npm run build
 
-      - name: Add SPA fallback
-        run: cp frontend/dist/index.html frontend/dist/404.html
 
       - name: Checkout Pages branch
         uses: actions/checkout@v5
