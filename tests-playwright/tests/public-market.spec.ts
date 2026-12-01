@@ -81,3 +81,86 @@ test('News is reachable from the mobile header and links to dated publisher arti
   expect(urls.some(url=>url?.startsWith('https://blog.ethereum.org/'))).toBeTruthy()
   expect(urls.some(url=>url?.startsWith('https://bitcoinops.org/en/newsletters/'))).toBeTruthy()
 })
+
+test('Information topics open at the footer, switch in place and return keyboard focus', async ({page}) => {
+  await page.goto('/')
+  const footer = page.locator('.market-footer')
+  const trigger = footer.getByRole('button',{name:'Privacy'})
+  await trigger.click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('heading',{name:'Saved on your device'})).toBeVisible()
+  await dialog.getByRole('button',{name:'Disclaimer'}).click()
+  await expect(dialog.getByRole('heading',{name:'Prices and timestamps'})).toBeVisible()
+  await dialog.getByRole('button',{name:'Contact us'}).click()
+  await expect(dialog.getByRole('link',{name:/Contact the maintainer/})).toHaveAttribute('href','https://www.linkedin.com/in/darkocvetkovic/')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  await footer.getByRole('link',{name:'Field guide'}).click()
+  await expect(page.getByRole('heading',{name:'Field guide.'})).toBeInViewport()
+})
+
+for(const [path,heading] of [['privacy','Saved on your device'],['disclaimer','Prices and timestamps'],['contact','Report a price discrepancy']]){
+  test('Information deep link: '+path, async ({page})=>{
+    await page.goto('/'+path+'/')
+    await expect(page.getByRole('heading',{name:heading})).toBeVisible()
+    await page.reload()
+    await expect(page.getByRole('heading',{name:heading})).toBeVisible()
+  })
+}
+
+test('Invalid asset, empty search and removal of the last watchlist entry', async ({page})=>{
+  await page.route('**/api/public/market',r=>r.fulfill({status:503,body:''}))
+  await page.goto('/asset/NO_SUCH_SYMBOL')
+  await expect(page.getByRole('heading',{name:'Asset unavailable'})).toBeVisible()
+  await page.getByRole('link',{name:'← Market overview'}).click()
+  await page.getByTestId('asset-search').fill('no such coin')
+  await expect(page.locator('.quotes tbody tr')).toHaveCount(0)
+  await expect(page.getByText(/No matching assets/)).toBeVisible()
+  await page.getByTestId('asset-search').fill('ETH')
+  await page.getByTestId('star-ETH').click()
+  await page.getByTestId('select-ETH').click()
+  await page.getByRole('button',{name:'Remove from watchlist'}).click()
+  await page.goto('/')
+  await page.getByTestId('tab-Watchlist').click()
+  await expect(page.locator('.quotes tbody tr')).toHaveCount(0)
+})
+
+test('Saved holding is revalued after reload and zero replaces the previous quantity',async({page})=>{
+  const coin={name:'Bitcoin',symbol:'BTC',price:200,change:0,updated:new Date().toISOString()}
+  await page.route('**/api/public/market',r=>r.fulfill({json:[coin]}))
+  await page.goto('/')
+  await expect(page.getByTestId('source')).toContainText('CoinMarketCap')
+  await page.getByTestId('tab-Holdings').click()
+  await page.getByTestId('units').fill('1.5')
+  await page.getByTestId('save-units').click()
+  coin.price=300
+  await page.reload()
+  await page.getByTestId('tab-Holdings').click()
+  await expect(page.getByText('BTC · 1.5 units · $450.00')).toBeVisible()
+  await page.getByTestId('units').fill('0')
+  await page.getByTestId('save-units').click()
+  await expect(page.getByText('BTC · 0 units · $0.00')).toBeVisible()
+})
+
+test('Converter rejects negative input and calculates USD and same-asset conversions',async({page})=>{
+  await page.route('**/api/public/market',r=>r.fulfill({json:[{name:'Bitcoin',symbol:'BTC',price:250,change:0,updated:new Date().toISOString()}]}))
+  await page.goto('/converter')
+  const amount=page.getByLabel('Amount')
+  await amount.fill('-2')
+  await expect(page.locator('output')).toHaveText('Enter a valid amount')
+  await amount.fill('0.5')
+  await expect(page.locator('output')).toHaveText('125 USD')
+  await page.getByRole('combobox',{name:'To',exact:true}).selectOption('BTC')
+  await expect(page.locator('output')).toHaveText('0.5 BTC')
+})
+
+test('Flat and missing changes are excluded from both mover lists',async({page})=>{
+  const updated=new Date().toISOString()
+  await page.route('**/api/public/market',r=>r.fulfill({json:[{name:'Bitcoin',symbol:'BTC',price:250,change:0,updated},{name:'Ethereum',symbol:'ETH',price:25,change:null,updated}]}))
+  await page.goto('/movers')
+  await expect(page.getByText('No qualifying assets in this snapshot.')).toHaveCount(2)
+  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Market brief'}).click()
+  await expect(page.getByRole('heading',{name:'The past 24 hours'})).toBeVisible()
+  await expect(page.locator('.reading article')).toContainText('1 finished flat')
+})

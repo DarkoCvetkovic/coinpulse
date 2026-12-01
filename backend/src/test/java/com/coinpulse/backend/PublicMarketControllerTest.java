@@ -64,4 +64,35 @@ class PublicMarketControllerTest {
         }
         assertThat(calls.get()).isOne();
     }
+
+    @Test
+    void sendsTheConfiguredKeyOnTheProRouteAndReadsNegativeChanges() {
+        var receivedKey = new java.util.concurrent.atomic.AtomicReference<String>();
+        upstream.createContext("/v3/cryptocurrency/listings/latest", exchange -> {
+            receivedKey.set(exchange.getRequestHeaders().getFirst("X-CMC_PRO_API_KEY"));
+            byte[] bytes = """
+                    {"data":[{"name":"Ethereum","symbol":"ETH","quote":[{"symbol":"USD","price":20,
+                    "percent_change_24h":-1.5,"last_updated":"2026-01-01T00:00:00Z"}]}]}
+                    """.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (var stream = exchange.getResponseBody()) { stream.write(bytes); }
+        });
+        upstream.start();
+        var pro = new PublicMarketController("fixture-key", "http://127.0.0.1:" + upstream.getAddress().getPort());
+        assertThat(pro.market()).containsExactly(new PublicMarketController.Coin(
+                "Ethereum", "ETH", 20, -1.5, "2026-01-01T00:00:00Z"));
+        assertThat(receivedKey.get()).isEqualTo("fixture-key");
+    }
+
+    @Test
+    void rejectsAnEntirelyUnusableSnapshot() {
+        respond(200, """
+                {"data":[{"quote":[{"symbol":"EUR","price":4,"last_updated":"2026-01-01T00:00:00Z"}]},
+                         {"quote":[{"symbol":"USD","price":"bad","last_updated":"2026-01-01T00:00:00Z"}]},
+                         {"quote":[{"symbol":"USD","price":5}]}]}
+                """);
+        assertThatThrownBy(market::market).isInstanceOfSatisfying(ResponseStatusException.class,
+                error -> assertThat(error.getStatusCode().value()).isEqualTo(503));
+    }
 }
