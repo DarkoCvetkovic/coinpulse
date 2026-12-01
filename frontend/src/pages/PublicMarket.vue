@@ -1,9 +1,11 @@
 <script setup>
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
+import news from '../assets/news.json'
 import demo from '../assets/demo-market.json'
 import { marketPages, informationPages } from '../marketPages'
 import './public.css'
+const licenseUrl = import.meta.env.BASE_URL + 'licenses/bitcoin-optech.txt'
 const amount = ref(1)
 const targetCurrency = ref('USD')
 const coins = ref(demo),
@@ -143,9 +145,13 @@ onUnmounted(() => {
     <header>
       <RouterLink to="/" class="wordmark">◈ CoinPulse</RouterLink>
       <nav class="desk-nav" aria-label="Main navigation">
-        <RouterLink v-for="page in marketPages" :key="page.path" :to="page.path">{{
-          page.title
-        }}</RouterLink>
+        <RouterLink
+          v-for="page in marketPages"
+          :key="page.path"
+          :data-testid="'header-' + (page.path.slice(1) || 'markets')"
+          :to="page.path"
+          >{{ page.title }}</RouterLink
+        >
       </nav>
     </header>
     <template v-if="path === '/'">
@@ -324,7 +330,26 @@ onUnmounted(() => {
     </template>
     <div v-else class="reading">
       <RouterLink to="/">← Market overview</RouterLink>
-      <template v-if="info"
+      <template v-if="path === '/news'">
+        <h1>Latest crypto news<span>.</span></h1>
+        <p>Ethereum Foundation announcements and Bitcoin Optech newsletters, newest first.</p>
+        <ul class="news-list">
+          <li v-for="item in news" :key="item.url">
+            <div>
+              <time :datetime="item.date">{{ item.date }}</time> · {{ item.source }}
+            </div>
+            <a :data-testid="'news-' + item.url.split('/').filter(Boolean).at(-1)" :href="item.url"
+              >{{ item.title }} ↗</a
+            >
+          </li>
+        </ul>
+        <p class="news-credit">
+          Publisher headlines link to the original articles. Ethereum Foundation ·
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Bitcoin Optech ·
+          <a :href="licenseUrl">MIT license</a>.
+        </p>
+      </template>
+      <template v-else-if="info"
         ><h1>{{ info.heading }}<span>.</span></h1>
         <article>
           <div v-for="[heading, body] in info.sections" :key="heading">

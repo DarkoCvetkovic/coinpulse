@@ -28,6 +28,13 @@ export const marketPages = [
       'Read the breadth of the tracked market through advancing assets, declining assets and the median 24-hour move.',
   },
   {
+    path: '/news',
+    title: 'Latest news',
+    heading: 'Latest crypto news',
+    description:
+      'Recent Ethereum Foundation announcements and Bitcoin Optech newsletters, with dates and links to the original publications.',
+  },
+  {
     path: '/guide',
     title: 'Field guide',
     heading: 'Field guide',

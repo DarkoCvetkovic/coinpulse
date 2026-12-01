@@ -30,6 +30,7 @@ const router = createRouter({
       '/guide',
       '/movers',
       '/converter',
+      '/news',
       ...informationPages.map((p) => p.path),
     ].map((path) => ({
       path,

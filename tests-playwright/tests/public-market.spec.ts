@@ -66,3 +66,18 @@ test('Ranks movers and converts using the displayed snapshot', async ({ page }) 
   await expect(page.locator('output')).toHaveText('8 ETH')
   await expect(page).toHaveTitle('Converter | CoinPulse')
 })
+
+test('News is reachable from the mobile header and links to dated publisher articles', async ({page}) => {
+  await page.setViewportSize({width:320,height:800})
+  await page.goto('/')
+  const nav = page.getByRole('navigation',{name:'Main navigation'})
+  for (const link of await nav.getByRole('link').all()) {
+    const box = await link.boundingBox()
+    expect(box?.height).toBeGreaterThanOrEqual(44)
+  }
+  await nav.getByRole('link',{name:'Latest news'}).click()
+  await expect(page.getByRole('heading',{name:'Latest crypto news.'})).toBeVisible()
+  const urls = await page.locator('.news-list a').evaluateAll(links => links.map(link => link.getAttribute('href')))
+  expect(urls.some(url=>url?.startsWith('https://blog.ethereum.org/'))).toBeTruthy()
+  expect(urls.some(url=>url?.startsWith('https://bitcoinops.org/en/newsletters/'))).toBeTruthy()
+})
