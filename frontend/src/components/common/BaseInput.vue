@@ -66,4 +66,5 @@ const model = defineModel({ type: String, default: '' })
   font-size: 13px;
   color: var(--color-danger);
 }
+:is(label,input,select){min-width:0;max-width:100%}
 </style>

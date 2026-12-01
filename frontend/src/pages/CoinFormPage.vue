@@ -36,6 +36,7 @@ const form = reactive({
 const errors = reactive({})
 const serverError = ref('')
 const loading = ref(false)
+const loadFailed = ref(false)
 const submitting = ref(false)
 
 onMounted(async () => {
@@ -57,6 +58,7 @@ onMounted(async () => {
       logoUrl: coin.logoUrl ?? '',
     })
   } catch {
+    loadFailed.value = true
     serverError.value = 'Could not load the coin.'
   } finally {
     loading.value = false
@@ -141,6 +143,7 @@ async function handleSubmit() {
     <BaseCard test-id="coin-form-card">
       <LoadingSpinner v-if="loading" label="Loading coin..." />
 
+      <div v-else-if="loadFailed"><ErrorAlert :message="serverError" test-id="coin-form-error"/><RouterLink to="/markets">Back to markets</RouterLink></div>
       <form
         v-else
         class="coin-form__form"
@@ -290,7 +293,7 @@ async function handleSubmit() {
 
 .coin-form__row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 16px;
 }
 
@@ -305,4 +308,5 @@ async function handleSubmit() {
   justify-content: flex-end;
   gap: 10px;
 }
+@media(max-width:480px){.coin-form__row{grid-template-columns:1fr}}
 </style>

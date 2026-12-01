@@ -11,7 +11,8 @@ defineProps({
 <template>
   <div class="top-movers" :data-testid="testId">
     <h3 class="top-movers__title">{{ title }}</h3>
-    <ul class="top-movers__list">
+    <p v-if="!coins.length" class="text-muted">No qualifying assets in this snapshot.</p>
+    <ul v-else class="top-movers__list">
       <li
         v-for="coin in coins"
         :key="coin.id"

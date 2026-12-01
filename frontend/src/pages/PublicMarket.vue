@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import news from '../assets/news.json'
 import demo from '../assets/demo-market.json'
@@ -72,7 +72,8 @@ function saveUnits() {
   if (!Number.isFinite(units.value) || units.value < 0) return
   holdings.value[selected.value] = units.value
   save('coinpulse-units', holdings.value)
-  units.value = null
+  if (!notice.value.startsWith('Storage unavailable'))
+    notice.value = selected.value + ' quantity saved.'
 }
 const movers = computed(() =>
   coins.value
@@ -90,6 +91,18 @@ const visible = computed(() =>
 const active = computed(
   () => coins.value.find((c) => c.symbol === selected.value) ?? coins.value[0]
 )
+const peers = computed(() => coins.value.filter((c) => c.symbol !== selected.value))
+watch(
+  peers,
+  (available) => {
+    if (!available.some((c) => c.symbol === peer.value)) peer.value = available[0]?.symbol ?? ''
+  },
+  { immediate: true }
+)
+watch([selected, tab], () => {
+  units.value = holdings.value[selected.value] ?? null
+  notice.value = ''
+})
 const pair = computed(() =>
   [active.value, coins.value.find((c) => c.symbol === peer.value)].filter(Boolean)
 )
@@ -278,34 +291,36 @@ onUnmounted(() => {
           </tbody>
         </table>
         <p v-if="!visible.length">
-          No matching assets. Star an asset in Market to save it here.
+          {{
+            query.trim()
+              ? 'No matching assets. Try another name or symbol.'
+              : 'No matching assets. Star an asset in Market to save it here.'
+          }}
         </p></template
       >
-      <template v-else
-        ><label
-          >Asset<select v-model="selected" data-testid="primary">
-            <option v-for="c in coins" :key="c.symbol">{{ c.symbol }}</option>
-          </select></label
+      <section v-else class="market-tool">
+        <h2>{{ tab === 'Compare' ? 'Compare assets' : 'Your holdings' }}</h2>
+        <component
+          :is="tab === 'Holdings' ? 'form' : 'div'"
+          class="tool-controls"
+          @submit.prevent="saveUnits"
         >
-        <template v-if="tab === 'Compare'"
-          ><label
-            >Compare with<select v-model="peer" data-testid="peer">
-              <option v-for="c in coins" :key="c.symbol">{{ c.symbol }}</option>
+          <label
+            >Asset<select v-model="selected" data-testid="primary">
+              <option v-for="c in coins" :key="c.symbol" :value="c.symbol">
+                {{ c.symbol }} · {{ c.name }}
+              </option>
             </select></label
           >
-          <h2>24-hour change</h2>
-          <p v-for="(c, i) in pair" :key="i">
-            {{ c.name }} · {{ change(c.change)
-            }}<meter
-              v-if="c.change != null"
-              :value="Math.abs(c.change)"
-              min="0"
-              :max="Math.max(1, ...pair.map((x) => Math.abs(x.change || 0)))"
-              :aria-label="c.name + ' absolute change'"
-            ></meter></p
-        ></template>
-        <template v-else
-          ><form @submit.prevent="saveUnits">
+          <label v-if="tab === 'Compare'"
+            >Compare with<select v-model="peer" data-testid="peer" :disabled="!peers.length">
+              <option v-if="!peers.length" value="">No second asset</option>
+              <option v-for="c in peers" :key="c.symbol" :value="c.symbol">
+                {{ c.symbol }} · {{ c.name }}
+              </option>
+            </select></label
+          >
+          <template v-else>
             <label
               >Units held<input
                 v-model.number="units"
@@ -313,19 +328,40 @@ onUnmounted(() => {
                 required
                 type="number"
                 step="any"
-                min="0" /></label
-            ><button data-testid="save-units">Save on this device</button>
-          </form>
-          <p v-for="(qty, sym) in holdings" :key="sym">
+                min="0"
+                placeholder="0.00"
+            /></label>
+            <button type="submit" data-testid="save-units">Save on this device</button>
+          </template>
+        </component>
+        <template v-if="tab === 'Compare'">
+          <h3>24-hour change</h3>
+          <div v-for="c in pair" :key="c.symbol" class="compare-result">
+            <strong>{{ c.name }}</strong
+            ><span :class="c.change < 0 ? 'down' : 'up'">{{ change(c.change) }}</span>
+            <meter
+              v-if="c.change != null"
+              :value="Math.abs(c.change)"
+              min="0"
+              :max="Math.max(1, ...pair.map((x) => Math.abs(x.change || 0)))"
+              :aria-label="c.name + ' absolute change'"
+            ></meter>
+          </div>
+        </template>
+        <template v-else>
+          <p v-if="!Object.keys(holdings).length" class="muted">
+            Enter a quantity to see its value in US dollars.
+          </p>
+          <p v-for="(qty, sym) in holdings" :key="sym" class="holding-row">
             {{ sym }} · {{ qty }} units ·
-            {{
+            <strong>{{
               coins.some((c) => c.symbol === sym)
                 ? price(qty * coins.find((c) => c.symbol === sym).price)
                 : 'Price unavailable'
-            }}
-          </p></template
-        ></template
-      >
+            }}</strong>
+          </p>
+        </template>
+      </section>
       <p role="status">{{ notice }}</p>
     </template>
     <div v-else class="reading">
@@ -391,13 +427,17 @@ onUnmounted(() => {
           <label>Amount<input v-model.number="amount" type="number" min="0" step="any" /></label>
           <label
             >From<select v-model="selected">
-              <option v-for="coin in coins" :key="coin.symbol">{{ coin.symbol }}</option>
+              <option v-for="coin in coins" :key="coin.symbol" :value="coin.symbol">
+                {{ coin.symbol }} · {{ coin.name }}
+              </option>
             </select></label
           >
           <label
             >To<select v-model="targetCurrency">
               <option>USD</option>
-              <option v-for="coin in coins" :key="coin.symbol">{{ coin.symbol }}</option>
+              <option v-for="coin in coins" :key="coin.symbol" :value="coin.symbol">
+                {{ coin.symbol }} · {{ coin.name }}
+              </option>
             </select></label
           >
           <output aria-live="polite">{{

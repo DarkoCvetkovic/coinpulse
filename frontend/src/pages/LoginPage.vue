@@ -76,7 +76,7 @@ async function handleSubmit() {
         </svg>
         <h1>CoinPulse</h1>
       </div>
-      <p class="login-page__subtitle text-muted">Sign in to track your portfolio</p>
+      <p class="login-page__subtitle text-muted">Sign in to the simulated trading demo</p>
 
       <ErrorAlert v-if="serverError" :message="serverError" test-id="login-error" />
 
@@ -112,6 +112,7 @@ async function handleSubmit() {
         The demo backend runs on free hosting and is waking up - this first request can take
         up to a minute. Hang tight!
       </p>
+      <RouterLink to="/" data-testid="login-public-market">Back to public markets</RouterLink>
     </form>
   </div>
 </template>

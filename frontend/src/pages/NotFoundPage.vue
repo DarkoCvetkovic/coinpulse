@@ -1,9 +1,13 @@
+<script setup>
+import { useAuthStore } from '../stores/auth'
+const auth = useAuthStore()
+</script>
 <template>
   <div class="container not-found" data-testid="not-found-page">
     <h1>404</h1>
     <p class="text-muted">This page does not exist.</p>
-    <RouterLink :to="{ name: 'dashboard' }" data-testid="not-found-home-link">
-      Back to dashboard
+    <RouterLink :to="auth.isAuthenticated ? '/dashboard' : '/'" data-testid="not-found-home-link">
+      {{auth.isAuthenticated ? 'Back to dashboard' : 'Back to public markets'}}
     </RouterLink>
   </div>
 </template>

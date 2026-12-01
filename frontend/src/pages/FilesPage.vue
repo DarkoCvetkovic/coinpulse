@@ -28,8 +28,11 @@ const downloadSuccess = ref('')
 const downloadError = ref('')
 
 onMounted(async () => {
-  const data = await coinsApi.list({ size: 100, sort: 'rank,asc' })
-  coins.value = data.content
+  if (!auth.isAdmin) return
+  try {
+    const data = await coinsApi.list({ size: 100, sort: 'rank,asc' })
+    coins.value = data.content
+  } catch { uploadError.value = 'Could not load coins for upload. Refresh to try again.' }
 })
 
 onBeforeUnmount(() => {
@@ -40,15 +43,23 @@ const coinOptions = computed(() =>
   coins.value.map((coin) => ({ value: String(coin.id), label: `${coin.name} (${coin.symbol})` }))
 )
 
+function clearFile() {
+  selectedFile.value = null
+  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+  previewUrl.value = null
+  if (fileInput.value) fileInput.value.value = ''
+}
 function acceptFile(file) {
   uploadError.value = ''
   uploadSuccess.value = ''
   if (!file) return
   if (!['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp'].includes(file.type)) {
+    clearFile()
     uploadError.value = 'File must be a png, jpeg, svg or webp image.'
     return
   }
   if (file.size > 1_000_000) {
+    clearFile()
     uploadError.value = 'File must be at most 1 MB.'
     return
   }
@@ -81,7 +92,7 @@ async function handleUpload() {
   try {
     const coin = await filesApi.uploadLogo(selectedCoinId.value, selectedFile.value)
     uploadSuccess.value = `Logo uploaded for ${coin.name} - now served from ${coin.logoUrl}.`
-    selectedFile.value = null
+    clearFile()
   } catch (err) {
     uploadError.value =
       err.response?.data?.message ?? 'Upload failed. Please try again.'
@@ -128,6 +139,8 @@ async function handleDownload(format) {
             class="files__dropzone"
             :class="{ 'files__dropzone--active': dragActive }"
             data-testid="upload-dropzone"
+            role="button" tabindex="0" aria-label="Choose a coin logo"
+            @keydown.enter.prevent="fileInput.click()" @keydown.space.prevent="fileInput.click()"
             @click="fileInput.click()"
             @dragover.prevent="dragActive = true"
             @dragleave="dragActive = false"
@@ -148,6 +161,7 @@ async function handleDownload(format) {
               accept="image/png,image/jpeg,image/svg+xml,image/webp"
               class="files__input"
               data-testid="upload-input"
+              @click.stop
               @change="onFilePicked"
             />
           </div>
@@ -255,4 +269,5 @@ async function handleDownload(format) {
   display: flex;
   gap: 10px;
 }
+.files__upload :deep(select){width:min(100%,18rem)}
 </style>
