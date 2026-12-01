@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { onBeforeUnmount, computed, onMounted, reactive, ref, watch } from 'vue'
 import { coinsApi } from '../api/coinsApi'
 import { useAuthStore } from '../stores/auth'
 import { useWatchlistStore } from '../stores/watchlist'
@@ -43,7 +43,10 @@ const deleting = ref(false)
 
 let searchDebounce = null
 
+onBeforeUnmount(() => clearTimeout(searchDebounce))
+let latestRequest = 0
 async function loadCoins() {
+  const request = ++latestRequest
   loading.value = true
   error.value = null
   try {
@@ -57,13 +60,14 @@ async function loadCoins() {
     if (filters.search.trim()) params.search = filters.search.trim()
 
     const data = await coinsApi.list(params)
+    if (request !== latestRequest) return
     coins.value = data.content
     totalElements.value = data.page.totalElements
     totalPages.value = data.page.totalPages
   } catch (err) {
-    error.value = err
+    if (request === latestRequest) error.value = err
   } finally {
-    loading.value = false
+    if (request === latestRequest) loading.value = false
   }
 }
 
@@ -116,6 +120,7 @@ async function confirmDelete() {
   deleting.value = true
   try {
     await coinsApi.remove(coinPendingDelete.value.id)
+    if (coins.value.length === 1 && page.value > 0) page.value--
     coinPendingDelete.value = null
     await loadCoins()
   } catch (err) {
@@ -194,7 +199,7 @@ const statusOptions = computed(() => STATUSES.map((s) => ({ value: s, label: s }
       <LoadingSpinner v-if="loading" label="Loading coins..." />
 
       <template v-else>
-        <table class="markets__table" data-testid="markets-table">
+        <div class="markets__scroll" tabindex="0" role="region" aria-label="Market quotes"><table class="markets__table" data-testid="markets-table">
           <thead>
             <tr>
               <th
@@ -280,7 +285,7 @@ const statusOptions = computed(() => STATUSES.map((s) => ({ value: s, label: s }
               </td>
             </tr>
           </tbody>
-        </table>
+        </table></div>
 
         <AppPagination :page="page" :total-pages="totalPages" @change="changePage" />
       </template>
@@ -465,4 +470,7 @@ const statusOptions = computed(() => STATUSES.map((s) => ({ value: s, label: s }
   text-align: center;
   padding: 32px 0;
 }
+.markets__scroll{max-width:100%;overflow-x:auto}
+.markets__filters>*{min-width:0}
+@media(max-width:780px){.markets__filters{grid-template-columns:repeat(2,minmax(0,1fr))}.markets__search-field{min-width:0}.markets__heading{flex-wrap:wrap}}
 </style>

@@ -132,8 +132,7 @@ router.afterEach((route) => {
       {
         rel: 'canonical',
         href:
-          page &&
-          'https://darkocvetkovic.github.io/coinpulse/' + path.slice(1) + (path === '/' ? '' : '/'),
+          page && import.meta.env.VITE_PUBLIC_SITE_URL + path.slice(1) + (path === '/' ? '' : '/'),
       },
     ],
   ]) {

@@ -190,3 +190,31 @@ test('Live quotes retain their timestamp through an outage and recover on the ne
   await expect(source).not.toContainText(originalTime)
   await expect(page.locator('.quotes tbody')).toContainText('$125.00')
 })
+
+test('Position editor stays compact and restores the quantity for each selected asset', async ({page})=>{
+  await page.setViewportSize({width:1920,height:1080})
+  await page.route('**/api/public/market',r=>r.fulfill({status:503,body:''}))
+  await page.goto('/')
+  await page.getByTestId('tab-Holdings').click()
+  const asset=page.getByTestId('primary'), units=page.getByTestId('units')
+  expect((await asset.boundingBox())!.width).toBeLessThanOrEqual(220)
+  expect((await units.boundingBox())!.width).toBeLessThanOrEqual(180)
+  await units.fill('2.5')
+  await page.getByTestId('save-units').click()
+  await asset.selectOption('ETH')
+  await expect(units).toHaveValue('')
+  await asset.selectOption('BTC')
+  await expect(units).toHaveValue('2.5')
+  await page.getByTestId('tab-Compare').click()
+  await asset.selectOption('ETH')
+  await expect(page.getByTestId('peer').locator('option[value="ETH"]')).toHaveCount(0)
+  await expect(page.getByRole('meter')).toHaveCount(2)
+})
+
+test('Guest can return to public markets from login and from an unknown address', async ({page})=>{
+  for(const [path,id] of [['/login','login-public-market'],['/not-a-page','not-found-home-link']]){
+    await page.goto(path)
+    await page.getByTestId(id).click()
+    await expect(page.getByRole('heading',{name:'Market pulse.'})).toBeVisible()
+  }
+})

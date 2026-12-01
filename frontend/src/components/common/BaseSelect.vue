@@ -49,4 +49,5 @@ const model = defineModel({ type: String, default: '' })
 .base-select__field:focus {
   border-color: var(--color-primary);
 }
+:is(label,input,select){min-width:0;max-width:100%}
 </style>

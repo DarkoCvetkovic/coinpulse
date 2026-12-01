@@ -81,11 +81,11 @@ const activeCoins = computed(() =>
 )
 
 const topGainers = computed(() =>
-  [...activeCoins.value].sort((a, b) => b.change24h - a.change24h).slice(0, 3)
+  activeCoins.value.filter(c => c.change24h > 0).sort((a, b) => b.change24h - a.change24h).slice(0, 3)
 )
 
 const topLosers = computed(() =>
-  [...activeCoins.value].sort((a, b) => a.change24h - b.change24h).slice(0, 3)
+  activeCoins.value.filter(c => c.change24h < 0).sort((a, b) => a.change24h - b.change24h).slice(0, 3)
 )
 
 /** The chart shows the user's largest holding, falling back to the #1 ranked coin. */
@@ -122,7 +122,7 @@ const featuredCoin = computed(() => {
         <StatCard
           label="Portfolio value"
           :value="formatCurrency(portfolioValue)"
-          :sub="`${formatCurrency(portfolioChange24h)} today`"
+          :sub="`${formatCurrency(portfolioChange24h)} over 24h`"
           :trend="portfolioChange24h >= 0 ? 'up' : 'down'"
           test-id="stat-portfolio-value"
         />
@@ -181,7 +181,7 @@ const featuredCoin = computed(() => {
 
 .dashboard__movers {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%,320px), 1fr));
   gap: 16px;
 }
 </style>

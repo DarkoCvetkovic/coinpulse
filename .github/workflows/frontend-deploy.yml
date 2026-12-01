@@ -59,6 +59,8 @@ jobs:
           cp frontend/src/assets/news.json frontend/public/news-snapshot.json
 
       - name: Build
+        env:
+          VITE_PUBLIC_SITE_URL: ${{ vars.COINPULSE_PUBLIC_SITE_URL }}
         working-directory: frontend
         run: npm run build
 
@@ -67,7 +69,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          rsync -a --delete --exclude '.git/' --exclude 'reports/' frontend/dist/ .pages/
+          rsync -a --delete --exclude '.git/' --exclude 'reports/' --exclude 'CNAME' frontend/dist/ .pages/
           touch .pages/.nojekyll
           cd .pages
           git config user.name 'github-actions[bot]'

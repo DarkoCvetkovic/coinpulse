@@ -5,7 +5,7 @@ const coins = JSON.parse(fs.readFileSync(new URL('./src/assets/demo-market.json'
 const pages = [...marketPages, ...informationPages, ...coins.map(assetPage)]
 const escape = (value) =>
   value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
-export function marketHtml() {
+export function marketHtml(origin) {
   let base
   return {
     name: 'market-pages',
@@ -17,7 +17,6 @@ export function marketHtml() {
     generateBundle(_, bundle) {
       const index = bundle['index.html']
       const template = index.source
-      const origin = 'https://darkocvetkovic.github.io'
       const href = (page) => base + page.path.slice(1) + (page.path === '/' ? '' : '/')
       const links = (items) =>
         items.map((p) => '<a href="' + href(p) + '">' + escape(p.title) + '</a>').join(' · ')

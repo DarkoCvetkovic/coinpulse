@@ -10,7 +10,7 @@ const route = useRoute()
   <div class="app-shell">
     <AppHeader v-if="!route.meta.hideChrome" />
     <main class="app-main">
-      <RouterView />
+      <RouterView :key="route.name === 'coin-edit' || route.name === 'coin-new' ? route.path : undefined" />
     </main>
     <AppFooter v-if="!route.meta.publicView" />
   </div>

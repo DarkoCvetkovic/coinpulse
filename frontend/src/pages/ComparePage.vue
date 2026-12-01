@@ -169,7 +169,7 @@ async function removeFromWatchlist(coin) {
       <div class="compare__builder">
         <BaseCard title="Your watchlist" test-id="compare-watchlist-card">
           <p class="compare__hint text-muted">
-            Drag onto the compare zone (or double-click) to compare. Drag onto another coin to
+            Use Add, drag onto the compare zone, or double-click a coin to compare. Drag onto another coin to
             reorder. Right-click for more options.
           </p>
           <ul class="compare__list" data-testid="compare-watchlist">
@@ -194,9 +194,10 @@ async function removeFromWatchlist(coin) {
               >
                 {{ formatPercent(coin.change24h) }}
               </span>
+              <button type="button" class="compare__add" :data-testid="'compare-add-'+coin.symbol" :disabled="compareIds.has(coin.id)" :aria-label="'Add '+coin.name+' to comparison'" @click.stop="addToCompare(coin)">{{compareIds.has(coin.id) ? 'Added' : 'Add'}}</button>
             </li>
             <li v-if="orderedCoins.length === 0" class="compare__empty text-muted" data-testid="compare-watchlist-empty">
-              Your watchlist is empty - star some coins on the Markets page first.
+              Your watchlist is empty - star some coins on the <RouterLink to="/markets">Markets</RouterLink> page first.
             </li>
           </ul>
         </BaseCard>
@@ -254,7 +255,7 @@ async function removeFromWatchlist(coin) {
           test-id="compare-tabs"
         >
           <template #overview>
-            <table class="compare__table" data-testid="compare-overview-table">
+            <div class="compare__scroll" role="region" aria-label="Compared coins" tabindex="0"><table class="compare__table" data-testid="compare-overview-table">
               <thead>
                 <tr>
                   <th class="compare__metric-header">Metric</th>
@@ -279,7 +280,7 @@ async function removeFromWatchlist(coin) {
                   </td>
                 </tr>
               </tbody>
-            </table>
+            </table></div>
           </template>
 
           <template #chart>
@@ -289,7 +290,7 @@ async function removeFromWatchlist(coin) {
           </template>
 
           <template #news>
-            <div class="compare__news" data-testid="compare-news">
+            <div class="compare__news" data-testid="compare-news"><p class="text-muted">Simulated headlines for this demo. <RouterLink to="/news">Read publisher news</RouterLink></p>
               <div v-for="coin in compareCoins" :key="coin.id" class="compare__news-group">
                 <h3 class="compare__news-coin">{{ coin.name }}</h3>
                 <article
@@ -569,4 +570,6 @@ async function removeFromWatchlist(coin) {
     grid-template-columns: 1fr;
   }
 }
+.compare__scroll{overflow-x:auto;max-width:100%}.compare__add{min-height:44px;padding-inline:10px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-border);border-radius:6px;cursor:pointer}
+.compare__add:disabled{opacity:.65}.compare__coin{flex-wrap:wrap}
 </style>

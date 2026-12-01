@@ -189,11 +189,13 @@ function statusClass(status) {
 
 .api-explorer__layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 16px;
   align-items: start;
 }
 
+.api-explorer :deep(.base-card) {min-width:0}
+.api-explorer__meta code {overflow-wrap:anywhere}
 .api-explorer__requests {
   display: flex;
   flex-direction: column;

@@ -33,6 +33,8 @@ const visibleCount = ref(LAZY_BATCH)
 const lazyLoading = ref(false)
 const sentinel = ref(null)
 let observer = null
+let lazyTimer
+const loadError = ref(false)
 
 const visibleCoins = computed(() => allCoins.value.slice(0, visibleCount.value))
 const hasMore = computed(() => visibleCount.value < allCoins.value.length)
@@ -40,10 +42,11 @@ const hasMore = computed(() => visibleCount.value < allCoins.value.length)
 // --- Shadow DOM widget ---
 const shadowHost = ref(null)
 
-onMounted(async () => {
-  const data = await coinsApi.list({ size: 100, sort: 'rank,asc' })
-  allCoins.value = data.content
-  baseCoin.value = data.content[0] ?? null
+onMounted(() => {
+  coinsApi.list({ size: 100, sort: 'rank,asc' }).then(data => {
+    allCoins.value = data.content
+    baseCoin.value = data.content[0] ?? null
+  }).catch(() => { loadError.value = true })
 
   tickerTimer = setInterval(() => {
     tick.value += 1
@@ -58,7 +61,7 @@ onMounted(async () => {
     if (entries[0].isIntersecting && hasMore.value && !lazyLoading.value) {
       lazyLoading.value = true
       // Small artificial delay so the loading state is observable in tests
-      setTimeout(() => {
+      lazyTimer = setTimeout(() => {
         visibleCount.value += LAZY_BATCH
         lazyLoading.value = false
       }, 600)
@@ -85,6 +88,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  clearTimeout(lazyTimer)
   clearInterval(tickerTimer)
   clearInterval(countdownTimer)
   if (observer) observer.disconnect()
@@ -119,8 +123,9 @@ const IFRAME_DOC = `
       lazy loading, iframes and shadow DOM.
     </p>
 
+    <p v-if="loadError" role="alert">Could not load the simulated quotes. Refresh to try again.</p>
     <div class="dynamic__grid">
-      <BaseCard title="Live ticker" test-id="ticker-card">
+      <BaseCard title="Simulated price ticker" test-id="ticker-card">
         <template v-if="baseCoin">
           <p class="dynamic__ticker-coin">{{ baseCoin.name }} ({{ baseCoin.symbol }})</p>
           <p class="dynamic__ticker-price" data-testid="ticker-price">
@@ -216,7 +221,7 @@ const IFRAME_DOC = `
 
 .dynamic__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%,280px), 1fr));
   gap: 16px;
 }
 

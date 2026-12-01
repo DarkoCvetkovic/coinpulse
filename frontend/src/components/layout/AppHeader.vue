@@ -123,4 +123,10 @@ async function handleLogout() {
   color: var(--color-text-muted);
   font-weight: 500;
 }
+@media(max-width:900px){
+ .app-header__inner{height:auto;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding-block:9px}
+ .app-header__nav{order:1;flex:1 0 100%;flex-wrap:wrap;gap:0 14px}
+ .app-header__link{display:inline-flex;align-items:center;min-height:44px}
+ .app-header__user{gap:8px}
+}
 </style>

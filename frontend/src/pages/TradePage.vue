@@ -15,13 +15,17 @@ import SuccessAlert from '../components/common/SuccessAlert.vue'
 
 const MAX_AMOUNT = 1_000_000_000
 
+function today() {
+  const date = new Date()
+  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')
+}
 const coins = ref([])
 const form = reactive({
   coinId: '',
   type: 'buy',
   amount: '',
   price: '',
-  date: new Date().toISOString().slice(0, 10),
+  date: today(),
   note: '',
   confirmed: false,
 })
@@ -31,8 +35,10 @@ const successMessage = ref('')
 const submitting = ref(false)
 
 onMounted(async () => {
-  const data = await coinsApi.list({ size: 100, sort: 'rank,asc', status: 'active' })
-  coins.value = data.content
+  try {
+    const data = await coinsApi.list({ size: 100, sort: 'rank,asc', status: 'active' })
+    coins.value = data.content
+  } catch { serverError.value = 'Could not load available coins. Refresh to try again.' }
 })
 
 const coinOptions = computed(() =>
@@ -64,7 +70,7 @@ function validate() {
   else errors.price = ''
 
   if (!form.date) errors.date = 'Date is required'
-  else if (form.date > new Date().toISOString().slice(0, 10)) errors.date = 'Date cannot be in the future'
+  else if (form.date > today()) errors.date = 'Date cannot be in the future'
   else errors.date = ''
 
   errors.note = form.note.length <= 255 ? '' : 'Note must be at most 255 characters'
@@ -158,7 +164,7 @@ async function handleSubmit() {
         </div>
 
         <p v-if="selectedCoin" class="trade__hint text-muted" data-testid="trade-market-price">
-          Current market price: {{ formatCurrency(selectedCoin.price) }}
+          Simulated market price: {{ formatCurrency(selectedCoin.price) }}
         </p>
 
         <BaseInput
@@ -213,7 +219,7 @@ async function handleSubmit() {
 
 .trade__row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 16px;
 }
 
@@ -227,4 +233,6 @@ async function handleSubmit() {
   color: var(--color-danger);
   margin-top: -12px;
 }
+@media(max-width:480px){.trade__row{grid-template-columns:1fr}}
+.trade__form :deep(select),.trade__form :deep(input[type=date]){width:min(100%,18rem)}
 </style>
