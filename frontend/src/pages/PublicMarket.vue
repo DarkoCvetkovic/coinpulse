@@ -16,6 +16,13 @@ const coins = ref(demo),
   now = ref(Date.now()),
   notice = ref('')
 const route = useRoute()
+const infoDialog = ref(null)
+const dialogPage = ref(informationPages[0])
+function showInformation(page) {
+  dialogPage.value = page
+  if (!infoDialog.value.open) infoDialog.value.showModal()
+  infoDialog.value.scrollTop = 0
+}
 const path = computed(() => route.path.replace(/\/$/, '') || '/')
 const info = computed(() => informationPages.find((page) => page.path === path.value))
 const converted = computed(() => {
@@ -320,7 +327,10 @@ onUnmounted(() => {
       <template v-if="info"
         ><h1>{{ info.heading }}<span>.</span></h1>
         <article>
-          <p>{{ info.description }}</p>
+          <div v-for="[heading, body] in info.sections" :key="heading">
+            <h2>{{ heading }}</h2>
+            <p>{{ body }}</p>
+          </div>
           <a v-if="path === '/contact'" href="https://www.linkedin.com/in/darkocvetkovic/"
             >Contact the maintainer on LinkedIn ↗</a
           >
@@ -470,14 +480,46 @@ onUnmounted(() => {
       </div>
       <div>
         <strong>Site information</strong
-        ><RouterLink v-for="page in informationPages" :key="page.path" :to="page.path">{{
-          page.title
-        }}</RouterLink>
+        ><button
+          v-for="page in informationPages"
+          :key="page.path"
+          type="button"
+          aria-haspopup="dialog"
+          @click="showInformation(page)"
+        >
+          {{ page.title }}
+        </button>
         <p>Watchlists and holdings are saved in this browser.</p>
         <RouterLink to="/guide">Data and methodology</RouterLink>
         <RouterLink to="/login" data-testid="demo-login">Open QA demo →</RouterLink>
         <a v-if="live" href="https://coinmarketcap.com/">Data by CoinMarketCap</a>
       </div>
     </footer>
+    <dialog ref="infoDialog" class="market-info-dialog" aria-labelledby="market-info-heading">
+      <header>
+        <strong>◈ CoinPulse</strong
+        ><button autofocus aria-label="Close" @click="infoDialog.close()">×</button>
+      </header>
+      <nav aria-label="Site information">
+        <button
+          v-for="page in informationPages"
+          :key="page.path"
+          :aria-pressed="dialogPage.path === page.path"
+          @click="showInformation(page)"
+        >
+          {{ page.title }}
+        </button>
+      </nav>
+      <div class="info-body">
+        <h2 id="market-info-heading">{{ dialogPage.heading }}</h2>
+        <div v-for="[heading, body] in dialogPage.sections" :key="heading">
+          <h3>{{ heading }}</h3>
+          <p>{{ body }}</p>
+        </div>
+        <a v-if="dialogPage.path === '/contact'" href="https://www.linkedin.com/in/darkocvetkovic/"
+          >Contact the maintainer on LinkedIn ↗</a
+        >
+      </div>
+    </dialog>
   </div>
 </template>
