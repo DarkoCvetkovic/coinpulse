@@ -17,8 +17,8 @@ hybrid API/UI integration tests and JMeter performance scenarios.
 ## Live demo
 
 - **App:** https://darkocvetkovic.github.io/crypto-price-trail/ (demo login: `standard_user` / `Test123!`)
-- **Backend API:** https://coinpulse-backend-pba8.onrender.com (Swagger docs at
-  [/swagger-ui.html](https://coinpulse-backend-pba8.onrender.com/swagger-ui.html))
+- **Backend API:** https://crypto-price-trail-api.onrender.com (Swagger docs at
+  [/swagger-ui.html](https://crypto-price-trail-api.onrender.com/swagger-ui.html))
 - The backend runs on Render's free tier - the first request after a period of inactivity can
   take 30-60 seconds while the service wakes up.
 
