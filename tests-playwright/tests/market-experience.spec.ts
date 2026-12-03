@@ -35,6 +35,41 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/public/market', r => r.fulfill({ json: quotes }))
 })
 
+test('Logo keeps its C still while only the pulse travels right', async ({ page }) => {
+  await page.goto('/')
+  const scene = page.locator('.coin-scene')
+  await expect(scene.locator('.brand-avatar')).toBeVisible()
+  await expect(scene.locator('.floating-coin, .orbit-ring')).toHaveCount(0)
+  await expect(scene.locator('.scene-caption')).toHaveText('A clearer view of crypto')
+  await expect(scene.locator('.brand-avatar')).toHaveCSS('width', '160px')
+  const transforms = await scene.evaluate(el => {
+    const svg = el.querySelector('svg')!
+    const trace = el.querySelector('.pulse-trace')!
+    const animation = trace.getAnimations()[0]
+    animation.pause()
+    animation.currentTime = 1000
+    const start = new DOMMatrix(getComputedStyle(trace).transform).m41
+    animation.currentTime = 5000
+    return {
+      start,
+      end: new DOMMatrix(getComputedStyle(trace).transform).m41,
+      svg: getComputedStyle(svg).transform,
+      c: getComputedStyle(svg.querySelector(':scope > path')!).transform,
+      opacity: getComputedStyle(trace).opacity,
+    }
+  })
+  expect(transforms.start).toBe(0)
+  expect(transforms.end).toBeGreaterThan(0)
+  expect(transforms.svg).toBe('none')
+  expect(transforms.c).toBe('none')
+  expect(transforms.opacity).toBe('1')
+  await page.getByTestId('motion-toggle').click()
+  await expect(scene.locator('.pulse-trace')).toHaveCSS('animation-name', 'none')
+  await page.getByTestId('motion-toggle').click()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(scene.locator('.pulse-trace')).toHaveCSS('animation-name', 'none')
+})
+
 for (const path of ['/asset/BTC', '/news', '/guide', '/']) {
   test('Expanded public content is accessible at ' + path, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 })
