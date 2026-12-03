@@ -29,6 +29,7 @@ const quotes = [
     updated: '2026-12-03T09:00:00Z',
   },
 ]
+
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/public/market', r => r.fulfill({ json: quotes }))
 })
