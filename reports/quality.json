@@ -1,21 +1,21 @@
 {
-  "run": 47063527434,
+  "run": 47079788402,
   "attempt": 1,
   "branch": "main",
-  "commit": "ae626cce81f5d26f9caefe3a2f451bf8f8e24d32",
-  "date": "2026-12-03T08:14:28.906621+00:00",
+  "commit": "4201b614b947f749bcaf09290ecc4043fdccb4f6",
+  "date": "2026-12-03T09:56:21.767123+00:00",
   "suites": {
     "backend": {
       "status": "success",
       "report": true,
-      "covered": 453,
-      "total": 481
+      "covered": 466,
+      "total": 494
     },
     "frontend": {
       "status": "success",
       "report": true,
-      "covered": 120,
-      "total": 120
+      "covered": 141,
+      "total": 142
     },
     "cypress": {
       "status": "success",
@@ -26,8 +26,8 @@
     "playwright": {
       "status": "success",
       "report": true,
-      "expected": 293,
-      "total": 293,
+      "expected": 323,
+      "total": 323,
       "flaky": 0,
       "skipped": 0
     },
@@ -42,7 +42,7 @@
       "report": true,
       "requests": 184,
       "errors": 0,
-      "medianMs": 7.0
+      "medianMs": 6.0
     }
   }
 }
