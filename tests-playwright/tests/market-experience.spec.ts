@@ -49,9 +49,12 @@ test('Hero marker follows the ridge above the stationary CPT monogram', async ({
     animation.pause()
     animation.currentTime = 0
     const start = new DOMMatrix(getComputedStyle(trace).transform).m41
-    animation.currentTime = 6000
+    animation.currentTime = 4500
+    const turnaround = new DOMMatrix(getComputedStyle(trace).transform).m41
+    animation.currentTime = 11000
     return {
       start,
+      turnaround,
       end: new DOMMatrix(getComputedStyle(trace).transform).m41,
       svg: getComputedStyle(svg).transform,
       letters: getComputedStyle(svg.querySelector('.monogram')!).transform,
@@ -60,8 +63,9 @@ test('Hero marker follows the ridge above the stationary CPT monogram', async ({
     }
   })
   expect(transforms.start).toBe(-28)
-  expect(transforms.end).toBe(38)
-  expect(transforms.iterations).toBe(Infinity)
+  expect(transforms.turnaround).toBe(38)
+  expect(transforms.end).toBe(transforms.start)
+  expect(transforms.iterations).toBe(2)
   expect(transforms.svg).toBe('none')
   expect(transforms.letters).toBe('none')
   expect(transforms.opacity).toBe('1')

@@ -20,7 +20,7 @@ defineProps({ animated: { type: Boolean, default: true }, followTrail: Boolean }
   from { transform: translate(-28px, 31px); }
   to { transform: translate(0, 0); }
 }
-.touring .summit { animation: follow-ridge 6s linear infinite alternate; }
+.touring .summit { animation: follow-ridge 4.5s linear 2 alternate both; }
 @keyframes follow-ridge {
   0%, 8% { transform: translate(-28px, 31px); }
   38%, 46% { transform: translate(0, 0); }
