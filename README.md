@@ -1,9 +1,9 @@
 # Crypto Price Trail
 
-[![Backend CI](https://github.com/DarkoCvetkovic/coinpulse/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/DarkoCvetkovic/coinpulse/actions/workflows/backend-ci.yml)
-[![Frontend Deploy](https://github.com/DarkoCvetkovic/coinpulse/actions/workflows/frontend-deploy.yml/badge.svg)](https://github.com/DarkoCvetkovic/coinpulse/actions/workflows/frontend-deploy.yml)
-[![Cypress CI](https://github.com/DarkoCvetkovic/coinpulse/actions/workflows/cypress-ci.yml/badge.svg)](https://github.com/DarkoCvetkovic/coinpulse/actions/workflows/cypress-ci.yml)
-[![Daily tests](https://github.com/DarkoCvetkovic/coinpulse/actions/workflows/daily-tests.yml/badge.svg)](https://github.com/DarkoCvetkovic/coinpulse/actions/workflows/daily-tests.yml)
+[![Backend CI](https://github.com/DarkoCvetkovic/crypto-price-trail/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/DarkoCvetkovic/crypto-price-trail/actions/workflows/backend-ci.yml)
+[![Frontend Deploy](https://github.com/DarkoCvetkovic/crypto-price-trail/actions/workflows/frontend-deploy.yml/badge.svg)](https://github.com/DarkoCvetkovic/crypto-price-trail/actions/workflows/frontend-deploy.yml)
+[![Cypress CI](https://github.com/DarkoCvetkovic/crypto-price-trail/actions/workflows/cypress-ci.yml/badge.svg)](https://github.com/DarkoCvetkovic/crypto-price-trail/actions/workflows/cypress-ci.yml)
+[![Daily tests](https://github.com/DarkoCvetkovic/crypto-price-trail/actions/workflows/daily-tests.yml/badge.svg)](https://github.com/DarkoCvetkovic/crypto-price-trail/actions/workflows/daily-tests.yml)
 
 Full-stack cryptocurrency tracking application (markets table, watchlist, portfolio with
 transactions) built as a complete QA portfolio project. The app is a real product and, at the
@@ -16,7 +16,7 @@ hybrid API/UI integration tests and JMeter performance scenarios.
 
 ## Live demo
 
-- **App:** https://darkocvetkovic.github.io/coinpulse/ (demo login: `standard_user` / `Test123!`)
+- **App:** https://darkocvetkovic.github.io/crypto-price-trail/ (demo login: `standard_user` / `Test123!`)
 - **Backend API:** https://coinpulse-backend-pba8.onrender.com (Swagger docs at
   [/swagger-ui.html](https://coinpulse-backend-pba8.onrender.com/swagger-ui.html))
 - The backend runs on Render's free tier - the first request after a period of inactivity can
@@ -25,12 +25,12 @@ hybrid API/UI integration tests and JMeter performance scenarios.
 ## Live test reports
 
 The latest scheduled reports are published at
-**[Crypto Price Trail Test Reports](https://darkocvetkovic.github.io/coinpulse/reports/)**:
+**[Crypto Price Trail Test Reports](https://darkocvetkovic.github.io/crypto-price-trail/reports/)**:
 
-- [Cypress Mochawesome](https://darkocvetkovic.github.io/coinpulse/reports/cypress/)
-- [Playwright HTML](https://darkocvetkovic.github.io/coinpulse/reports/playwright/)
-- [Selenium Allure](https://darkocvetkovic.github.io/coinpulse/reports/selenium/)
-- [JMeter dashboard](https://darkocvetkovic.github.io/coinpulse/reports/jmeter/)
+- [Cypress Mochawesome](https://darkocvetkovic.github.io/crypto-price-trail/reports/cypress/)
+- [Playwright HTML](https://darkocvetkovic.github.io/crypto-price-trail/reports/playwright/)
+- [Selenium Allure](https://darkocvetkovic.github.io/crypto-price-trail/reports/selenium/)
+- [JMeter dashboard](https://darkocvetkovic.github.io/crypto-price-trail/reports/jmeter/)
 
 The reports are refreshed by the Daily tests workflow every Wednesday. The same files remain
 available as downloadable GitHub Actions artifacts for each run.

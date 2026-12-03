@@ -105,7 +105,7 @@ JMeter HTML dashboard - throughput, percentiles, response-time charts per reques
 to `target/jmeter/reports/coinpulse-api/index.html`.
 
 Latest scheduled report:
-[JMeter dashboard](https://darkocvetkovic.github.io/coinpulse/reports/jmeter/).
+[JMeter dashboard](https://darkocvetkovic.github.io/crypto-price-trail/reports/jmeter/).
 
 ## CI
 

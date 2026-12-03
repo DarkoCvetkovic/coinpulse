@@ -75,7 +75,7 @@ Every headless run writes a self-contained Mochawesome HTML report (embedded
 screenshots on failure) to `cypress/reports/`.
 
 Latest scheduled report:
-[Cypress Mochawesome](https://darkocvetkovic.github.io/coinpulse/reports/cypress/).
+[Cypress Mochawesome](https://darkocvetkovic.github.io/crypto-price-trail/reports/cypress/).
 
 ## CI
 

@@ -426,7 +426,7 @@ jobs:
           JMETER: ${{ needs.jmeter.result }}
           REPORTS_PUBLISH: ${{ needs.publish-reports.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          REPORTS_URL: https://darkocvetkovic.github.io/coinpulse/reports/
+          REPORTS_URL: https://darkocvetkovic.github.io/crypto-price-trail/reports/
         run: |
           label() {
             case "$1" in

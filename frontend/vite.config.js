@@ -4,7 +4,7 @@ import vue from '@vitejs/plugin-vue'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', 'VITE_')
-  const site = new URL(env.VITE_PUBLIC_SITE_URL || 'https://darkocvetkovic.github.io/coinpulse/')
+  const site = new URL(env.VITE_PUBLIC_SITE_URL || 'https://darkocvetkovic.github.io/crypto-price-trail/')
   if (!site.pathname.endsWith('/')) site.pathname += '/'
   return {
     plugins: [vue(), marketHtml(site.origin)],

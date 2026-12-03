@@ -97,7 +97,7 @@ test into named steps (the keyword layer) and attaches a full-page screenshot fo
 every failure. `.\mvnw.cmd allure:serve` builds and opens it locally.
 
 Latest scheduled report:
-[Selenium Allure](https://darkocvetkovic.github.io/coinpulse/reports/selenium/).
+[Selenium Allure](https://darkocvetkovic.github.io/crypto-price-trail/reports/selenium/).
 
 ## CI
 

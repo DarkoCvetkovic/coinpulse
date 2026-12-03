@@ -71,7 +71,7 @@ retry. The public scheduled report disables traces so request headers, tokens an
 login payloads cannot be published on GitHub Pages.
 
 Latest scheduled report:
-[Playwright HTML](https://darkocvetkovic.github.io/coinpulse/reports/playwright/).
+[Playwright HTML](https://darkocvetkovic.github.io/crypto-price-trail/reports/playwright/).
 
 ## CI
 
