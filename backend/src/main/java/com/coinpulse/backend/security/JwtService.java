@@ -17,7 +17,7 @@ public class JwtService {
     private final long expirationMs;
 
     public JwtService(
-            @Value("${coinpulse.jwt.secret}") String secret,
+            @Value("${crypto.price.trail.jwt.secret}") String secret,
             @Value("${coinpulse.jwt.expiration-ms}") long expirationMs) {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.expirationMs = expirationMs;

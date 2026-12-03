@@ -12,4 +12,4 @@ WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
 # Render injects PORT; fall back to 8080 for local runs
-ENTRYPOINT ["sh", "-c", "java -jar app.jar --server.port=${PORT:-8080}"]
+ENTRYPOINT ["sh", "-c", "if [ \"$RENDER\" = true ]; then : \"${CRYPTO_PRICE_TRAIL_JWT_SECRET:?missing JWT signing secret}\"; fi; exec java -jar app.jar --server.port=${PORT:-8080}"]
