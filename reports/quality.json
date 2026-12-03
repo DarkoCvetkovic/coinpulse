@@ -1,9 +1,9 @@
 {
-  "run": 47045202216,
+  "run": 47063527434,
   "attempt": 1,
   "branch": "main",
-  "commit": "06dbbfcb7995e8e1aa827ec039a337301ef3b4f3",
-  "date": "2026-12-03T05:56:37.509815+00:00",
+  "commit": "ae626cce81f5d26f9caefe3a2f451bf8f8e24d32",
+  "date": "2026-12-03T08:14:28.906621+00:00",
   "suites": {
     "backend": {
       "status": "success",
@@ -24,8 +24,12 @@
       "total": 77
     },
     "playwright": {
-      "status": "failure",
-      "report": false
+      "status": "success",
+      "report": true,
+      "expected": 293,
+      "total": 293,
+      "flaky": 0,
+      "skipped": 0
     },
     "selenium": {
       "status": "success",
@@ -34,8 +38,11 @@
       "total": 50
     },
     "jmeter": {
-      "status": "failure",
-      "report": false
+      "status": "success",
+      "report": true,
+      "requests": 184,
+      "errors": 0,
+      "medianMs": 7.0
     }
   }
 }
