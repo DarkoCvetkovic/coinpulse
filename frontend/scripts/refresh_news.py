@@ -20,7 +20,7 @@ atom = "{http://www.w3.org/2005/Atom}"
 
 
 def fetch(name, host, path):
-    req = Request("https://" + host + path, headers={"User-Agent": "CoinPulse news index/1.0"})
+    req = Request("https://" + host + path, headers={"User-Agent": "Crypto Price Trail news index/1.0"})
     with urlopen(req, timeout=20) as response:
         root = ET.fromstring(response.read(12_000_000))
     rows = {}

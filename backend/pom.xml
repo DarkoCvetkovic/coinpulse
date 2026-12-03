@@ -12,7 +12,7 @@
 	<artifactId>coinpulse-backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>coinpulse-backend</name>
-	<description>CoinPulse REST API backend</description>
+	<description>Crypto Price Trail REST API backend</description>
 
 	<properties>
 		<java.version>21</java.version>

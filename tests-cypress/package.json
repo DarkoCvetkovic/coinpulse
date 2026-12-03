@@ -2,7 +2,7 @@
   "name": "coinpulse-tests-cypress",
   "version": "0.1.0",
   "private": true,
-  "description": "Standalone Cypress end-to-end suite for CoinPulse (UI and API). Runs against a locally running frontend and backend and shares no dependencies with the frontend project.",
+  "description": "Standalone Cypress end-to-end suite for Crypto Price Trail (UI and API). Runs against a locally running frontend and backend and shares no dependencies with the frontend project.",
   "type": "module",
   "scripts": {
     "cy:open": "cypress open",

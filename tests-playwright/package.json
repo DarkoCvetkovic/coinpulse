@@ -2,7 +2,7 @@
   "name": "coinpulse-tests-playwright",
   "version": "0.1.0",
   "private": true,
-  "description": "Playwright E2E suite for CoinPulse",
+  "description": "Playwright E2E suite for Crypto Price Trail",
   "type": "module",
   "scripts": {
     "test": "playwright test",

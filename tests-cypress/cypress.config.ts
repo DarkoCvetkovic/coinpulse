@@ -40,8 +40,8 @@ export default defineConfig({
   reporterOptions: {
     reportDir: 'cypress/reports',
     reportFilename: 'index.html',
-    reportPageTitle: 'CoinPulse E2E',
-    reportTitle: 'CoinPulse - Cypress E2E',
+    reportPageTitle: 'Crypto Price Trail E2E',
+    reportTitle: 'Crypto Price Trail - Cypress E2E',
     embeddedScreenshots: true,
     inlineAssets: true,
     charts: true,

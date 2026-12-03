@@ -1,4 +1,4 @@
--- CoinPulse deterministic seed data.
+-- Crypto Price Trail deterministic seed data.
 -- Executed at startup (after Hibernate creates the schema) and by POST /api/test/reset.
 -- Passwords are BCrypt hashes of: standard_user/locked_user -> Test123!, admin -> Admin123!
 

@@ -1,4 +1,4 @@
-# CoinPulse — funkcije i konkurencija
+# Crypto Price Trail — funkcije i konkurencija
 
 | Oblast | Postojeće funkcije | Dodato u ovoj verziji |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ Posetilac može koristiti sve javne alate bez naloga. Osvežavanje se traži sva
 
 ## Poređenje
 
-| Servis | Preklapanje | Šta CoinPulse još nema |
+| Servis | Preklapanje | Šta Crypto Price Trail još nema |
 | --- | --- | --- |
 | [CoinGecko](https://www.coingecko.com/en) | Tabela cena, poređenje valuta i konverter | Kapitalizacija, obim trgovanja, višednevni trendovi i kategorije |
 | [CoinMarketCap](https://coinmarketcap.com/gainers-losers/) | Rangiranje dobitnika i gubitnika | Izbor perioda i šireg skupa valuta za rangiranje |

@@ -6,7 +6,7 @@
 	<artifactId>coinpulse-tests-selenium</artifactId>
 	<version>0.1.0</version>
 	<name>coinpulse-tests-selenium</name>
-	<description>CoinPulse Selenium E2E suite with REST-assured API seeding</description>
+	<description>Crypto Price Trail Selenium E2E suite with REST-assured API seeding</description>
 
 	<properties>
 		<maven.compiler.release>21</maven.compiler.release>

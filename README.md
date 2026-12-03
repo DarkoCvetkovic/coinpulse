@@ -1,4 +1,4 @@
-# CoinPulse
+# Crypto Price Trail
 
 [![Backend CI](https://github.com/DarkoCvetkovic/coinpulse/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/DarkoCvetkovic/coinpulse/actions/workflows/backend-ci.yml)
 [![Frontend Deploy](https://github.com/DarkoCvetkovic/coinpulse/actions/workflows/frontend-deploy.yml/badge.svg)](https://github.com/DarkoCvetkovic/coinpulse/actions/workflows/frontend-deploy.yml)
@@ -11,7 +11,7 @@ same time, a stable target for demonstrating test automation across multiple fra
 the same scenarios implemented in Cypress, Playwright and Selenium, plus API-level seeding,
 hybrid API/UI integration tests and JMeter performance scenarios.
 
-> **Disclaimer:** CoinPulse is not a real trading service. All prices are deterministic seed
+> **Disclaimer:** Crypto Price Trail is not a real trading service. All prices are deterministic seed
 > data - there is no real money and no investment advice.
 
 ## Live demo
@@ -25,7 +25,7 @@ hybrid API/UI integration tests and JMeter performance scenarios.
 ## Live test reports
 
 The latest scheduled reports are published at
-**[CoinPulse Test Reports](https://darkocvetkovic.github.io/coinpulse/reports/)**:
+**[Crypto Price Trail Test Reports](https://darkocvetkovic.github.io/coinpulse/reports/)**:
 
 - [Cypress Mochawesome](https://darkocvetkovic.github.io/coinpulse/reports/cypress/)
 - [Playwright HTML](https://darkocvetkovic.github.io/coinpulse/reports/playwright/)

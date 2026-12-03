@@ -1,6 +1,6 @@
-# CoinPulse - Cypress E2E
+# Crypto Price Trail - Cypress E2E
 
-Standalone end-to-end test suite for the CoinPulse web app, written in TypeScript
+Standalone end-to-end test suite for the Crypto Price Trail web app, written in TypeScript
 with Cypress. It drives the running frontend over HTTP and talks to the backend API
 directly for fast, deterministic state setup. It has its own dependencies and shares
 nothing with the frontend project.
@@ -51,8 +51,8 @@ endpoint. Specs that mutate data or assert seed facts reset the backend in
 ## Prerequisites
 
 - Node.js 20 or newer
-- CoinPulse backend running on `http://localhost:8080`
-- CoinPulse frontend running on `http://localhost:5173`
+- Crypto Price Trail backend running on `http://localhost:8080`
+- Crypto Price Trail frontend running on `http://localhost:5173`
 
 ## Setup
 

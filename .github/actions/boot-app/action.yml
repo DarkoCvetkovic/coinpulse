@@ -1,4 +1,4 @@
-name: Boot CoinPulse
+name: Boot Crypto Price Trail
 description: Starts the backend (and optionally the frontend dev server) on the runner
 
 inputs:

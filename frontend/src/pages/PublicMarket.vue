@@ -214,7 +214,7 @@ onUnmounted(() => {
 <template>
   <div class="public">
     <header>
-      <RouterLink to="/" class="wordmark"><BrandAvatar :animated="motion" /> CoinPulse</RouterLink>
+      <RouterLink to="/" class="wordmark"><BrandAvatar :animated="motion" /> Crypto Price Trail</RouterLink>
       <nav class="desk-nav" aria-label="Main navigation">
         <RouterLink
           v-for="page in marketPages"
@@ -557,7 +557,7 @@ onUnmounted(() => {
       </template>
       <template v-else-if="path === '/guide'"
         ><h1>Field guide<span>.</span></h1>
-        <p class="dek">How to read the numbers on CoinPulse.</p>
+        <p class="dek">How to read the numbers on Crypto Price Trail.</p>
         <article>
           <h2>What the 24-hour change measures</h2>
           <p>
@@ -572,7 +572,7 @@ onUnmounted(() => {
           </p>
           <h2>Tracking a position</h2>
           <p>
-            Enter the units you hold under Holdings. CoinPulse multiplies the quantity by its
+            Enter the units you hold under Holdings. Crypto Price Trail multiplies the quantity by its
             displayed USD price. That gives a position value. Calculating profit would also require
             the price you paid and your fees.
           </p>
@@ -635,7 +635,7 @@ onUnmounted(() => {
     </aside>
     <footer class="market-footer">
       <div>
-        <strong>◈ CoinPulse</strong>
+        <strong>◈ Crypto Price Trail</strong>
         <p>Cryptocurrency prices, tools and market analysis.</p>
         <small>{{ status }}</small>
       </div>
@@ -664,7 +664,7 @@ onUnmounted(() => {
     </footer>
     <dialog ref="infoDialog" class="market-info-dialog" aria-labelledby="market-info-heading">
       <header>
-        <strong>◈ CoinPulse</strong
+        <strong>◈ Crypto Price Trail</strong
         ><button autofocus aria-label="Close" @click="infoDialog.close()">×</button>
       </header>
       <nav aria-label="Site information">

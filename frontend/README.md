@@ -1,6 +1,6 @@
-# CoinPulse Frontend
+# Crypto Price Trail Frontend
 
-Vue 3 single-page application for the CoinPulse crypto tracker.
+Vue 3 single-page application for the Crypto Price Trail crypto tracker.
 
 ## Tech stack
 

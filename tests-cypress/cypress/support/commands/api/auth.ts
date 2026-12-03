@@ -20,7 +20,7 @@ Cypress.Commands.add('login', (credentials: LoginCredentials = users.standard) =
     {
       validate() {
         cy.window().then(win => {
-          expect(readAuthSession(win), 'persisted CoinPulse session').to.be.a('string')
+          expect(readAuthSession(win), 'persisted Crypto Price Trail session').to.be.a('string')
         })
       },
     },

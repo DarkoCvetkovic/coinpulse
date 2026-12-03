@@ -1,6 +1,6 @@
-# CoinPulse - JMeter performance
+# Crypto Price Trail - JMeter performance
 
-Performance test suite for the CoinPulse backend API, written as Apache JMeter test
+Performance test suite for the Crypto Price Trail backend API, written as Apache JMeter test
 plans and driven by the `jmeter-maven-plugin` - Maven downloads and runs JMeter
 itself, so there is nothing to install. One parameterized test plan covers three
 load profiles (baseline, load, stress) selected by a single command-line switch.
@@ -78,7 +78,7 @@ database - they are about the application under test, not production infra.
 ## Prerequisites
 
 - JDK 21 (no global Maven or JMeter needed - the wrapper and plugin handle both)
-- CoinPulse backend running on `http://localhost:8080` (the frontend is not used)
+- Crypto Price Trail backend running on `http://localhost:8080` (the frontend is not used)
 
 ## Setup
 

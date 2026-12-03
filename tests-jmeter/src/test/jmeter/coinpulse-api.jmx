@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
   <hashTree>
-    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="CoinPulse API performance" enabled="true">
-      <stringProp name="TestPlan.comments">Parameterized API mix against the local CoinPulse backend. Load profile and SLA budgets come from scenario properties files.</stringProp>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="Crypto Price Trail API performance" enabled="true">
+      <stringProp name="TestPlan.comments">Parameterized API mix against the local Crypto Price Trail backend. Load profile and SLA budgets come from scenario properties files.</stringProp>
       <boolProp name="TestPlan.functional_mode">false</boolProp>
       <boolProp name="TestPlan.tearDown_on_shutdown">true</boolProp>
       <boolProp name="TestPlan.serialize_threadgroups">true</boolProp>

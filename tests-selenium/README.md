@@ -1,6 +1,6 @@
-# CoinPulse - Selenium E2E
+# Crypto Price Trail - Selenium E2E
 
-Standalone end-to-end test suite for the CoinPulse web app, written in Java 21 with
+Standalone end-to-end test suite for the Crypto Price Trail web app, written in Java 21 with
 Selenium 4 and JUnit 5. It mirrors the key scenarios of the Cypress suite - same
 pages, same assertions, same deterministic seed data - while using Java-native
 patterns: page object classes with explicit waits, keyword methods wrapped in Allure
@@ -65,8 +65,8 @@ or in any order.
 
 - JDK 21 (no global Maven needed - the wrapper is included)
 - Microsoft Edge (default browser; chrome and firefox are supported via config)
-- CoinPulse backend running on `http://localhost:8080`
-- CoinPulse frontend running on `http://localhost:5173`
+- Crypto Price Trail backend running on `http://localhost:8080`
+- Crypto Price Trail frontend running on `http://localhost:5173`
 
 ## Setup
 

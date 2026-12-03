@@ -11,16 +11,16 @@ const terms = [
   ['Cost basis', 'The amount paid for a position, including entered purchase fees. An average unit cost is useful when a position was bought in several purchases.'],
   ['Unrealized return', 'The difference between a position’s current estimated value and its cost. It becomes realized only after a sale, with actual execution prices and fees.'],
   ['Stablecoin', 'A token designed to track a reference such as the US dollar. A price target is not a guarantee; issuer, reserve and redemption arrangements matter.'],
-  ['Market breadth', 'How many tracked assets are rising or falling. CoinPulse counts each asset once and does not call a selected basket the entire market.'],
-  ['Self-custody', 'Controlling the keys used to authorize transactions. Losing keys or a recovery phrase can mean losing access; never enter either into CoinPulse.'],
+  ['Market breadth', 'How many tracked assets are rising or falling. Crypto Price Trail counts each asset once and does not call a selected basket the entire market.'],
+  ['Self-custody', 'Controlling the keys used to authorize transactions. Losing keys or a recovery phrase can mean losing access; never enter either into Crypto Price Trail.'],
   ['Smart contract', 'Code executed by a blockchain. Its published rules do not guarantee freedom from bugs, governance changes or external dependencies.'],
 ]
 const filtered = computed(() => terms.filter(t=>t.join(' ').toLowerCase().includes(query.value.trim().toLowerCase())))
 const questions = [
   ['Why can two sites show different prices?', 'Providers aggregate different venues, use different methods and update at different times. Check the source, trading pair and timestamp before comparing.'],
-  ['Why is a price marked Delayed?', 'The last successful quote is still shown but its timestamp has aged or the latest request failed. CoinPulse preserves that timestamp rather than making old data appear new.'],
-  ['What does a missing value mean?', 'The source did not provide a usable value. CoinPulse displays Unavailable rather than zero or a made-up replacement.'],
-  ['Does CoinPulse trade or hold funds?', 'No. Public holdings are quantities and costs entered in this browser. CoinPulse does not connect to your wallet, execute real trades or ask for private keys.'],
+  ['Why is a price marked Delayed?', 'The last successful quote is still shown but its timestamp has aged or the latest request failed. Crypto Price Trail preserves that timestamp rather than making old data appear new.'],
+  ['What does a missing value mean?', 'The source did not provide a usable value. Crypto Price Trail displays Unavailable rather than zero or a made-up replacement.'],
+  ['Does Crypto Price Trail trade or hold funds?', 'No. Public holdings are quantities and costs entered in this browser. Crypto Price Trail does not connect to your wallet, execute real trades or ask for private keys.'],
   ['Can I use the same watchlist on another device?', 'This version keeps your watchlist and holdings in local browser storage. They do not automatically sync; clearing site data removes them.'],
   ['Why do charts use a separate provider?', 'TradingView supplies the embedded historical chart. It has its own symbol coverage and source methodology, so its prices may differ from the CoinMarketCap table.'],
 ]

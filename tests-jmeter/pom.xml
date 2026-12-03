@@ -9,7 +9,7 @@
 	<version>0.1.0</version>
 	<packaging>pom</packaging>
 	<name>coinpulse-tests-jmeter</name>
-	<description>JMeter performance test suite for the CoinPulse backend API</description>
+	<description>JMeter performance test suite for the Crypto Price Trail backend API</description>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

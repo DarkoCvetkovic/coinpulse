@@ -30,7 +30,7 @@ async function handleLogout() {
             stroke-linejoin="round"
           />
         </svg>
-        CoinPulse
+        Crypto Price Trail
       </RouterLink>
 
       <nav class="app-header__nav" data-testid="main-nav">

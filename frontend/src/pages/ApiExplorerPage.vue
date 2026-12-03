@@ -112,7 +112,7 @@ function statusClass(status) {
   <div class="container api-explorer" data-testid="api-explorer-page">
     <h1 class="api-explorer__title">API Explorer</h1>
     <p class="text-muted">
-      Every button below fires a real HTTP request against the CoinPulse backend with your
+      Every button below fires a real HTTP request against the Crypto Price Trail backend with your
       current session token. The raw response is shown on the right.
     </p>
 

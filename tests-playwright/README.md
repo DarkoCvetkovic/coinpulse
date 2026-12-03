@@ -1,6 +1,6 @@
-# CoinPulse - Playwright E2E
+# Crypto Price Trail - Playwright E2E
 
-Standalone end-to-end test suite for the CoinPulse web app, written in TypeScript
+Standalone end-to-end test suite for the Crypto Price Trail web app, written in TypeScript
 with Playwright. It mirrors the Cypress suite one to one - same pages, same
 scenarios, same deterministic seed data - while using Playwright-native patterns:
 fixtures, storage-state authentication, web-first assertions and multi-browser
@@ -44,8 +44,8 @@ endpoint. Specs that mutate data or assert seed facts reset the backend in
 
 - Node.js 20 or newer
 - Browsers: `npx playwright install chromium firefox webkit`
-- CoinPulse backend running on `http://localhost:8080`
-- CoinPulse frontend running on `http://localhost:5173`
+- Crypto Price Trail backend running on `http://localhost:8080`
+- Crypto Price Trail frontend running on `http://localhost:5173`
 
 ## Setup
 

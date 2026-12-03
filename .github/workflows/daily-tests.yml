@@ -442,7 +442,7 @@ jobs:
           done
           if [ "$REPORTS_PUBLISH" != "success" ]; then overall=FAILED; fi
           {
-            echo "CoinPulse daily test report - $(date -u +%Y-%m-%d)"
+            echo "Crypto Price Trail daily test report - $(date -u +%Y-%m-%d)"
             echo
             echo "Backend unit:    $(label "$BACKEND_UNIT")"
             echo "Frontend unit:   $(label "$FRONTEND_UNIT")"
@@ -458,7 +458,7 @@ jobs:
             echo "Run details and downloadable artifacts:"
             echo "$RUN_URL"
           } > body.txt
-          echo "subject=CoinPulse daily tests: $overall ($passed/6 suites)" >> "$GITHUB_OUTPUT"
+          echo "subject=Crypto Price Trail daily tests: $overall ($passed/6 suites)" >> "$GITHUB_OUTPUT"
 
       - name: Send the email
         uses: dawidd6/action-send-mail@v18
@@ -468,7 +468,7 @@ jobs:
           secure: true
           username: ${{ secrets.MAIL_USERNAME }}
           password: ${{ secrets.MAIL_APP_PASSWORD }}
-          from: CoinPulse CI <${{ secrets.MAIL_USERNAME }}>
+          from: Crypto Price Trail CI <${{ secrets.MAIL_USERNAME }}>
           to: ${{ secrets.MAIL_TO }}
           subject: ${{ steps.report.outputs.subject }}
           body: file://body.txt

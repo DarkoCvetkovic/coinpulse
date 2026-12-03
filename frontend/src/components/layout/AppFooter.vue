@@ -2,7 +2,7 @@
   <footer class="app-footer" data-testid="app-footer">
     <div class="container">
       <p>
-        CoinPulse demo. All prices are simulated seed data - this is
+        Crypto Price Trail demo. All prices are simulated seed data - this is
         not a real trading service and nothing here is investment advice.
       </p>
     </div>

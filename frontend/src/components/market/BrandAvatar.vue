@@ -4,7 +4,7 @@ const pulseClipId = useId()
 defineProps({ animated: { type: Boolean, default: true } })
 </script>
 <template>
-  <svg class="brand-avatar" :class="{ beating: animated }" viewBox="0 0 100 100" role="img" aria-label="CoinPulse market pulse">
+  <svg class="brand-avatar" :class="{ beating: animated }" viewBox="0 0 100 100" role="img" aria-label="Crypto Price Trail market pulse">
     <circle cx="50" cy="50" r="47" fill="#11251f" />
     <path d="M82 29A37 37 0 1 0 82 71" fill="none" stroke="#a9e7cf" stroke-width="8" />
     <defs><clipPath :id="pulseClipId"><rect x="15" y="20" width="75" height="50" /></clipPath></defs>

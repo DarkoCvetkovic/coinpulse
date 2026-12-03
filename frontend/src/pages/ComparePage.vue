@@ -59,7 +59,7 @@ const FAQ_ITEMS = [
     key: 'data',
     title: 'Where does the data come from?',
     content:
-      'All prices are deterministic seed data served by the CoinPulse backend. Nothing here is live market data - that makes the app a stable target for automated tests.',
+      'All prices are deterministic seed data served by the Crypto Price Trail backend. Nothing here is live market data - that makes the app a stable target for automated tests.',
   },
   {
     key: 'compare',
@@ -77,14 +77,14 @@ const FAQ_ITEMS = [
     key: 'real',
     title: 'Is this a real trading platform?',
     content:
-      'No. CoinPulse is a QA portfolio demo. There is no real money, no real orders and no investment advice.',
+      'No. Crypto Price Trail is a QA portfolio demo. There is no real money, no real orders and no investment advice.',
   },
 ]
 
 /** Deterministic fake headlines - same coin always gets the same "news". */
 function newsFor(coin) {
   return [
-    { id: `${coin.id}-1`, title: `${coin.name} ${Number(coin.change24h) >= 0 ? 'climbs' : 'slips'} ${Math.abs(Number(coin.change24h)).toFixed(2)}% in 24 hours`, source: 'CoinPulse Wire' },
+    { id: `${coin.id}-1`, title: `${coin.name} ${Number(coin.change24h) >= 0 ? 'climbs' : 'slips'} ${Math.abs(Number(coin.change24h)).toFixed(2)}% in 24 hours`, source: 'Crypto Price Trail Wire' },
     { id: `${coin.id}-2`, title: `What ${coin.symbol} holders should know about the ${coin.category} sector`, source: 'Pulse Research' },
     { id: `${coin.id}-3`, title: `${coin.name} keeps rank #${coin.rank} by market cap`, source: 'Market Watchers' },
   ]

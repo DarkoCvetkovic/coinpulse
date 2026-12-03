@@ -74,7 +74,7 @@ async function handleSubmit() {
             stroke-linejoin="round"
           />
         </svg>
-        <h1>CoinPulse</h1>
+        <h1>Crypto Price Trail</h1>
       </div>
       <p class="login-page__subtitle text-muted">Sign in to the simulated trading demo</p>
 

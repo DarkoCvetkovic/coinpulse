@@ -123,7 +123,7 @@ router.afterEach((route) => {
   const coin = assets.find((c) => path === '/asset/' + c.symbol)
   const page =
     [...marketPages, ...informationPages].find((p) => path === p.path) || (coin && assetPage(coin))
-  document.title = page ? page.title + ' | CoinPulse' : 'CoinPulse'
+  document.title = page ? page.title + ' | Crypto Price Trail' : 'Crypto Price Trail'
   for (const [selector, tag, attributes] of [
     ['meta[name="description"]', 'meta', { name: 'description', content: page?.description }],
     [

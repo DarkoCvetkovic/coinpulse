@@ -26,10 +26,10 @@ export function marketHtml(origin) {
           page.path === '/' ? '<h2>Tracked coins</h2>' + links(coins.map(assetPage)) : ''
         const html = template
           .replace(
-            '<title>CoinPulse</title>',
+            '<title>Crypto Price Trail</title>',
             '<title>' +
               escape(page.title) +
-              ' | CoinPulse</title><meta name="description" content="' +
+              ' | Crypto Price Trail</title><meta name="description" content="' +
               escape(page.description) +
               '"><link rel="canonical" href="' +
               origin +

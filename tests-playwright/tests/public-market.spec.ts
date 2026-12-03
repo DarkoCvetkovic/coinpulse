@@ -65,7 +65,7 @@ test('Ranks movers and converts using the displayed snapshot', async ({ page }) 
   await page.getByLabel('Amount').fill('2')
   await page.getByRole('combobox',{name:'To',exact:true}).selectOption('ETH')
   await expect(page.locator('output')).toHaveText('8 ETH')
-  await expect(page).toHaveTitle('Converter | CoinPulse')
+  await expect(page).toHaveTitle('Converter | Crypto Price Trail')
 })
 
 test('News is reachable from the mobile header and links to dated publisher articles', async ({page}) => {
