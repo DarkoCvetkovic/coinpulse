@@ -8,7 +8,7 @@ for (const width of [360, 390, 1280]) {
     await serveMarketQuotes(page)
     await page.goto('/')
     await expect(page.getByTestId('source')).toContainText('CoinMarketCap')
-    await expect(page.getByRole('heading', { name: 'Market pulse.' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Market Trail.' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await page.getByTestId('asset-search').fill('bitcoin')
     await page.getByTestId('star-BTC').click()
@@ -216,7 +216,7 @@ test('Guest can return to public markets from login and from an unknown address'
   for(const [path,id] of [['/login','login-public-market'],['/not-a-page','not-found-home-link']]){
     await page.goto(path)
     await page.getByTestId(id).click()
-    await expect(page.getByRole('heading',{name:'Market pulse.'})).toBeVisible()
+    await expect(page.getByRole('heading',{name:'Market Trail.'})).toBeVisible()
   }
 })
 

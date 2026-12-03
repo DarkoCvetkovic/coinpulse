@@ -13,7 +13,7 @@ The public dashboard uses provider quotes. The authenticated QA application rema
 7. Holdings support average purchase price, total purchase fees, unrealized profit/loss and allocation. Totals disclose unpriced holdings and the number of positions with known costs. This is not transaction or tax accounting.
 8. News includes Ethereum Foundation, Bitcoin Optech and Bitcoin Core with publisher filters/search, dates and source links. Licensed feeds include short plain-text excerpts. The existing deployment schedule refreshes at 04:23 and 16:23 UTC; source outages retain the previous snapshot.
 9. A searchable glossary, worked cost example and FAQ explain metrics and limitations.
-10. The mountain-pass avatar sets three separate CPT initials below a single ridgeline. A gold waypoint climbs once and settles at the summit. Pause and reduced motion keep the mark still.
+10. The mountain-pass avatar sets three separate CPT initials below a single ridgeline. On the Market Trail homepage, a gold waypoint follows the ridgeline back and forth in the hero. The small header mark climbs once. Pause and reduced motion keep the mark still.
 11. Responsive cards and a scrollable expanded mobile metrics table add information without page overflow.
 12. Returning visitors can compare the previous visit with newer provider timestamps and restrict the recap to their watchlist. Data stays in the browser; this is not a claim of market uniqueness.
 

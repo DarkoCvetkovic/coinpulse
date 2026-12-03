@@ -4,7 +4,7 @@ defineProps({ motion: Boolean })
 </script>
 <template>
   <div class="coin-scene" aria-hidden="true">
-    <BrandAvatar :animated="motion" />
+    <BrandAvatar follow-trail :animated="motion" />
     <span class="scene-caption">A clearer view of crypto</span>
   </div>
 </template>

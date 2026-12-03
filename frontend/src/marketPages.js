@@ -2,7 +2,7 @@ export const marketPages = [
   {
     path: '/',
     title: 'Crypto Prices Today',
-    heading: 'Market pulse',
+    heading: 'Market Trail',
     description:
       'Browse cryptocurrency prices in US dollars, compare daily moves and track your watchlist.',
   },

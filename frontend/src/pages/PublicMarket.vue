@@ -225,10 +225,23 @@ onUnmounted(() => {
         >
       </nav>
     </header>
+    <div v-if="path === '/'" class="market-hero">
+      <div>
+        <h1>{{ marketPages[0].heading }}<span>.</span></h1>
+        <p class="hero-dek">Understand the market. Follow what matters to you.</p>
+        <p class="muted" data-testid="source" role="status">{{ status }}</p>
+        <template v-if="!coins.length">
+          <button v-if="!loading" type="button" @click="refresh">Retry prices</button>
+          <p><RouterLink to="/news">Read the latest crypto news →</RouterLink></p>
+        </template>
+        <button class="motion-toggle" data-testid="motion-toggle" :aria-pressed="motion" @click="toggleMotion">{{ motion ? 'Pause' : 'Resume' }} animation</button>
+      </div>
+      <CoinScene :motion="motion" />
+    </div>
     <section
       v-if="
         !coins.length &&
-        (['/', '/movers', '/converter', '/briefing'].includes(path) || path.startsWith('/asset/'))
+        (['/movers', '/converter', '/briefing'].includes(path) || path.startsWith('/asset/'))
       "
       class="reading"
     >
@@ -240,16 +253,7 @@ onUnmounted(() => {
       <button v-if="!loading" type="button" @click="refresh">Retry prices</button>
       <p><RouterLink to="/news">Read the latest crypto news →</RouterLink></p>
     </section>
-    <template v-else-if="path === '/'">
-      <div class="market-hero">
-        <div>
-      <h1>Market pulse<span>.</span></h1>
-      <p class="hero-dek">Understand the market. Follow what matters to you.</p>
-      <p class="muted" data-testid="source">{{ status }}</p>
-      <button class="motion-toggle" data-testid="motion-toggle" :aria-pressed="motion" @click="toggleMotion">{{ motion ? 'Pause' : 'Resume' }} animation</button>
-        </div>
-        <CoinScene :motion="motion" />
-      </div>
+    <template v-else-if="path === '/' && coins.length">
       <div class="ticker" aria-label="Selected quotes">
         <RouterLink
           v-for="coin in coins.slice(0, 5)"
@@ -463,7 +467,7 @@ onUnmounted(() => {
       <MarketInsights :coins="coins" :stars="stars" :previous="previousVisit" />
       <div class="learn-strip"><div><p class="eyebrow">CONFIDENCE STARTS WITH CONTEXT</p><h2>A price is only the beginning.</h2><p>Understand market cap, liquidity and cost basis before comparing assets.</p></div><RouterLink to="/guide">Explore the field guide →</RouterLink></div>
     </template>
-    <div v-else class="reading">
+    <div v-else-if="path !== '/'" class="reading">
       <RouterLink to="/">← Market overview</RouterLink>
       <template v-if="path === '/news'">
         <h1>Latest crypto news<span>.</span></h1>

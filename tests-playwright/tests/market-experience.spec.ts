@@ -35,7 +35,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/public/market', r => r.fulfill({ json: quotes }))
 })
 
-test('Summit marker climbs once above the stationary CPT monogram', async ({ page }) => {
+test('Hero marker follows the ridge above the stationary CPT monogram', async ({ page }) => {
   await page.goto('/')
   const scene = page.locator('.coin-scene')
   await expect(scene.locator('.brand-avatar')).toBeVisible()
@@ -49,7 +49,7 @@ test('Summit marker climbs once above the stationary CPT monogram', async ({ pag
     animation.pause()
     animation.currentTime = 0
     const start = new DOMMatrix(getComputedStyle(trace).transform).m41
-    animation.currentTime = 5000
+    animation.currentTime = 6000
     return {
       start,
       end: new DOMMatrix(getComputedStyle(trace).transform).m41,
@@ -60,8 +60,8 @@ test('Summit marker climbs once above the stationary CPT monogram', async ({ pag
     }
   })
   expect(transforms.start).toBe(-28)
-  expect(transforms.end).toBe(0)
-  expect(transforms.iterations).toBe(1)
+  expect(transforms.end).toBe(38)
+  expect(transforms.iterations).toBe(Infinity)
   expect(transforms.svg).toBe('none')
   expect(transforms.letters).toBe('none')
   expect(transforms.opacity).toBe('1')
