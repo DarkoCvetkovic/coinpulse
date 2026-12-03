@@ -75,6 +75,9 @@ jobs:
       - name: Run unit tests
         run: npm run test:unit:coverage
 
+      - name: Check publisher feed parsing and outage retention
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+
       - name: Upload frontend coverage
         if: always()
         uses: actions/upload-artifact@v5

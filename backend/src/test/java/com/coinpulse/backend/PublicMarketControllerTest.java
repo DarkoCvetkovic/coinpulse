@@ -48,6 +48,25 @@ class PublicMarketControllerTest {
     }
 
     @Test
+    void exposesProviderFundamentalsWithoutDefaultingMissingValuesToZero() {
+        respond(200, """
+                {"data":[{"id":1,"name":"Bitcoin","symbol":"BTC","cmc_rank":1,"circulating_supply":20000000,
+                "tags":["mineable",{"slug":"pow"}],"quote":[{"symbol":"USD","price":100,
+                "market_cap":2000000000,"volume_24h":500000,"percent_change_7d":-2,"percent_change_30d":5,
+                "last_updated":"2026-12-01T00:00:00Z"}]}]}
+                """);
+        var coin = market.market().getFirst();
+        assertThat(coin.id()).isEqualTo(1);
+        assertThat(coin.marketCap()).isEqualTo(2000000000);
+        assertThat(coin.volume24h()).isEqualTo(500000);
+        assertThat(coin.supply()).isEqualTo(20000000);
+        assertThat(coin.change7d()).isEqualTo(-2);
+        assertThat(coin.change30d()).isEqualTo(5);
+        assertThat(coin.tags()).containsExactly("mineable", "pow");
+        assertThat(coin.change()).isNull();
+    }
+
+    @Test
     void sharesAQuoteAcrossReadersAndPreservesItsTimestamp() {
         respond(200, """
                 {"data":[{"name":"Bitcoin","symbol":"BTC","quote":[{"symbol":"USD","price":123.5,

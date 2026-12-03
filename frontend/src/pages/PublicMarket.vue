@@ -4,6 +4,32 @@ import { useRoute } from 'vue-router'
 import news from '../assets/news.json'
 import { marketPages, informationPages } from '../marketPages'
 import './public.css'
+import './experience.css'
+import BrandAvatar from '../components/market/BrandAvatar.vue'
+import CoinScene from '../components/market/CoinScene.vue'
+import MarketInsights from '../components/market/MarketInsights.vue'
+import AssetResearch from '../components/market/AssetResearch.vue'
+import CompareResearch from '../components/market/CompareResearch.vue'
+import PortfolioAnalytics from '../components/market/PortfolioAnalytics.vue'
+import GuideLibrary from '../components/market/GuideLibrary.vue'
+import ObservedSparkline from '../components/market/ObservedSparkline.vue'
+import { coinProfiles } from '../assets/coinProfiles'
+import { sortedCoins, compactMoney, percent, normalizeObservations, normalizeQuotes } from '../utils/marketAnalytics'
+const category = ref(''), sort = ref('rank'), newsQuery = ref(''), newsSource = ref('')
+const savedVisit = load('coinpulse-last-visit', null)
+const previousVisit = savedVisit && Number.isFinite(Date.parse(savedVisit.savedAt)) && Array.isArray(savedVisit.coins) ? savedVisit : null
+const observationData = load('coinpulse-observations', {})
+const observations = ref(Object.fromEntries(Object.entries(observationData && typeof observationData === 'object' && !Array.isArray(observationData) ? observationData : {}).map(([key, points]) => [key, normalizeObservations(points)])))
+let recordedVisit = false
+const categories = computed(() => [...new Set(coins.value.flatMap(c => [coinProfiles[c.symbol]?.category, ...(c.tags || [])]).filter(Boolean))].sort())
+const filteredNews = computed(() => news.filter(n => (!newsSource.value || n.source === newsSource.value) && (n.title+' '+n.source).toLowerCase().includes(newsQuery.value.trim().toLowerCase())))
+const newsSources = [...new Set(news.map(n=>n.source))]
+const motion = ref(load('coinpulse-motion', true) !== false)
+const showMetrics = ref(false)
+function toggleMotion() {
+  motion.value = !motion.value
+  save('coinpulse-motion', motion.value)
+}
 const licenseUrl = import.meta.env.BASE_URL + 'licenses/bitcoin-optech.txt'
 const amount = ref(1)
 const targetCurrency = ref('USD')
@@ -28,7 +54,7 @@ function validQuotes(data) {
 }
 const savedQuotes = load(snapshotKey, [])
 const loading = ref(false)
-const coins = ref(validQuotes(savedQuotes) ? savedQuotes : []),
+const coins = ref(validQuotes(savedQuotes) ? normalizeQuotes(savedQuotes) : []),
   query = ref(''),
   tab = ref('Market'),
   selected = ref(coins.value[0]?.symbol ?? 'BTC'),
@@ -75,8 +101,10 @@ function load(key, fallback) {
     return fallback
   }
 }
-const stars = ref(load('coinpulse-stars', [])),
-  holdings = ref(load('coinpulse-units', {}))
+const storedStars = load('coinpulse-stars', [])
+const storedHoldings = load('coinpulse-units', {})
+const stars = ref(Array.isArray(storedStars) ? storedStars.filter(s => typeof s === 'string') : []),
+  holdings = ref(Object.fromEntries(Object.entries(storedHoldings && typeof storedHoldings === 'object' && !Array.isArray(storedHoldings) ? storedHoldings : {}).filter(([, value]) => Number.isFinite(value) && value >= 0)))
 function save(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value))
@@ -101,13 +129,7 @@ const movers = computed(() =>
     .sort((a, b) => Math.abs(b.change) - Math.abs(a.change))
     .slice(0, 5)
 )
-const visible = computed(() =>
-  coins.value.filter(
-    (c) =>
-      (tab.value !== 'Watchlist' || stars.value.includes(c.symbol)) &&
-      (c.name + ' ' + c.symbol).toLowerCase().includes(query.value.trim().toLowerCase())
-  )
-)
+const visible = computed(() => sortedCoins(coins.value.filter(c => tab.value !== 'Watchlist' || stars.value.includes(c.symbol)), query.value, category.value, sort.value, coinProfiles))
 const active = computed(
   () => coins.value.find((c) => c.symbol === selected.value) ?? coins.value[0]
 )
@@ -153,7 +175,18 @@ async function refresh() {
     if (!r.ok) throw new Error(String(r.status))
     const data = await r.json()
     if (!validQuotes(data)) throw new Error('Invalid market response')
-    coins.value = data
+    coins.value = normalizeQuotes(data)
+    if (!recordedVisit) {
+      save('coinpulse-last-visit', { savedAt: new Date().toISOString(), coins: data.map(c=>({ symbol:c.symbol, price:c.price, updated:c.updated })) })
+      recordedVisit = true
+    }
+    for (const c of data) {
+      const time = Date.parse(c.updated)
+      const points = normalizeObservations(observations.value[c.symbol]).filter(p=>p.time >= time-30*86400000 && p.time <= time)
+      if (!points.length || time > points.at(-1).time) points.push({ time, price: c.price })
+      observations.value[c.symbol] = points.slice(-720)
+    }
+    save('coinpulse-observations', observations.value)
     selected.value = active.value.symbol
     live.value = true
     try {
@@ -181,7 +214,7 @@ onUnmounted(() => {
 <template>
   <div class="public">
     <header>
-      <RouterLink to="/" class="wordmark">◈ CoinPulse</RouterLink>
+      <RouterLink to="/" class="wordmark"><BrandAvatar :animated="motion" /> CoinPulse</RouterLink>
       <nav class="desk-nav" aria-label="Main navigation">
         <RouterLink
           v-for="page in marketPages"
@@ -208,8 +241,15 @@ onUnmounted(() => {
       <p><RouterLink to="/news">Read the latest crypto news →</RouterLink></p>
     </section>
     <template v-else-if="path === '/'">
+      <div class="market-hero">
+        <div>
       <h1>Market pulse<span>.</span></h1>
+      <p class="hero-dek">Understand the market. Follow what matters to you.</p>
       <p class="muted" data-testid="source">{{ status }}</p>
+      <button class="motion-toggle" data-testid="motion-toggle" :aria-pressed="motion" @click="toggleMotion">{{ motion ? 'Pause' : 'Resume' }} animation</button>
+        </div>
+        <CoinScene :motion="motion" />
+      </div>
       <div class="ticker" aria-label="Selected quotes">
         <RouterLink
           v-for="coin in coins.slice(0, 5)"
@@ -281,6 +321,13 @@ onUnmounted(() => {
             type="search"
             placeholder="Bitcoin, ETH…"
         /></label>
+        <div class="board-controls">
+          <label>Category<select v-model="category" data-testid="market-category"><option value="">All categories</option><option v-for="c in categories" :key="c">{{ c }}</option></select></label>
+          <label>Sort by<select v-model="sort" data-testid="market-sort"><option value="rank">Provider rank</option><option value="name">Name A-Z</option><option value="price">Price: high to low</option><option value="cap">Market cap: high to low</option><option value="volume">Volume: high to low</option><option value="gain">24h change: high to low</option><option value="week">7d change: high to low</option></select></label>
+          <span class="muted">{{ visible.length }} assets · USD</span>
+        </div>
+        <button class="mobile-metrics-toggle" data-testid="more-metrics" :aria-expanded="showMetrics" @click="showMetrics=!showMetrics">{{ showMetrics ? 'Fewer' : 'More' }} table metrics</button>
+        <div class="table-scroll" :class="{ 'show-metrics': showMetrics }" tabindex="0" role="region" aria-label="Scrollable price board" data-testid="price-board-scroll">
         <table class="quotes">
           <caption>
             Market quotes in US dollars
@@ -291,6 +338,10 @@ onUnmounted(() => {
               <th scope="col">Asset</th>
               <th scope="col">Price</th>
               <th scope="col">24h change</th>
+              <th class="extended-metric" scope="col">7d change</th>
+              <th class="extended-metric" scope="col">Market cap</th>
+              <th class="extended-metric" scope="col">24h volume</th>
+              <th class="extended-metric" scope="col">Observed trend</th>
               <th class="exposure">Units held</th>
               <th class="exposure">Holding value</th>
             </tr>
@@ -323,13 +374,17 @@ onUnmounted(() => {
               <td>
                 <span :class="c.change < 0 ? 'down' : 'up'">{{ change(c.change) }}</span>
               </td>
+              <td class="extended-metric">{{ percent(c.change7d) }}</td>
+              <td class="extended-metric">{{ compactMoney(c.marketCap) }}</td>
+              <td class="extended-metric">{{ compactMoney(c.volume24h) }}</td>
+              <td class="extended-metric"><ObservedSparkline :points="Array.isArray(observations[c.symbol]) ? observations[c.symbol] : []" :symbol="c.symbol" /></td>
               <td class="exposure">{{ holdings[c.symbol] ?? '-' }}</td>
               <td class="exposure">
                 {{ holdings[c.symbol] != null ? price(holdings[c.symbol] * c.price) : '-' }}
               </td>
             </tr>
           </tbody>
-        </table>
+        </table></div>
         <p v-if="!visible.length">
           {{
             query.trim()
@@ -375,6 +430,7 @@ onUnmounted(() => {
           </template>
         </component>
         <template v-if="tab === 'Compare'">
+          <CompareResearch :coins="pair" />
           <h3>24-hour change</h3>
           <div v-for="c in pair" :key="c.symbol" class="compare-result">
             <strong>{{ c.name }}</strong
@@ -389,6 +445,7 @@ onUnmounted(() => {
           </div>
         </template>
         <template v-else>
+          <PortfolioAnalytics :coins="coins" :holdings="holdings" />
           <p v-if="!Object.keys(holdings).length" class="muted">
             Enter a quantity to see its value in US dollars.
           </p>
@@ -403,22 +460,27 @@ onUnmounted(() => {
         </template>
       </section>
       <p role="status">{{ notice }}</p>
+      <MarketInsights :coins="coins" :stars="stars" :previous="previousVisit" />
+      <div class="learn-strip"><div><p class="eyebrow">CONFIDENCE STARTS WITH CONTEXT</p><h2>A price is only the beginning.</h2><p>Understand market cap, liquidity and cost basis before comparing assets.</p></div><RouterLink to="/guide">Explore the field guide →</RouterLink></div>
     </template>
     <div v-else class="reading">
       <RouterLink to="/">← Market overview</RouterLink>
       <template v-if="path === '/news'">
         <h1>Latest crypto news<span>.</span></h1>
-        <p>Ethereum Foundation announcements and Bitcoin Optech newsletters, newest first.</p>
+        <p>First-party project updates and technical newsletters, newest first.</p>
+        <div class="board-controls"><label>Search headlines<input v-model="newsQuery" data-testid="news-search" type="search" placeholder="Bitcoin, scaling, security…" /></label><label>Publisher<select v-model="newsSource" data-testid="news-source"><option value="">All publishers</option><option v-for="source in newsSources" :key="source">{{ source }}</option></select></label></div>
+        <p class="muted">{{ filteredNews.length }} sourced headlines. Scheduled refresh twice daily; publication dates are shown on each item. Original reporting remains with the publisher.</p>
         <ul class="news-list">
-          <li v-for="item in news" :key="item.url">
+          <li v-for="item in filteredNews" :key="item.url">
             <div>
               <time :datetime="item.date">{{ item.date }}</time> · {{ item.source }}
             </div>
             <a :data-testid="'news-' + item.url.split('/').filter(Boolean).at(-1)" :href="item.url"
               >{{ item.title }} ↗</a
-            >
+            ><p v-if="item.excerpt" class="news-excerpt">{{ item.excerpt }} <small>Publisher excerpt</small></p>
           </li>
         </ul>
+        <p v-if="!filteredNews.length">No matching headlines. Try another publisher or search.</p>
         <p class="news-credit">
           Publisher headlines link to the original articles. Ethereum Foundation ·
           <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Bitcoin Optech ·
@@ -520,7 +582,7 @@ onUnmounted(() => {
             keep their original time. Your browser saves the last successful update so you can still
             view it during an outage.
           </p>
-        </article></template
+        </article><GuideLibrary /></template
       >
       <template v-else-if="path === '/briefing'"
         ><h1>Market brief<span>.</span></h1>
@@ -540,7 +602,7 @@ onUnmounted(() => {
             </li>
           </ol>
           <RouterLink to="/guide">How to interpret these figures →</RouterLink>
-        </article></template
+        </article><MarketInsights :coins="coins" :stars="stars" :previous="previousVisit" /></template
       >
       <template v-else-if="detail"
         ><h1>{{ detail.name }}<span>.</span></h1>
@@ -560,7 +622,7 @@ onUnmounted(() => {
           <button :aria-pressed="stars.includes(detail.symbol)" @click="toggle(detail.symbol)">
             {{ stars.includes(detail.symbol) ? 'Remove from watchlist' : 'Add to watchlist' }}
           </button>
-        </article></template
+        </article><AssetResearch :coin="detail" /></template
       >
       <template v-else
         ><h1>Asset unavailable</h1>

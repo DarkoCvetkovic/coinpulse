@@ -44,6 +44,9 @@ jobs:
         working-directory: frontend
         run: npm run test:unit
 
+      - name: Check publisher feeds
+        run: python3 -m unittest discover -s frontend/scripts -p 'test_*.py'
+
       - name: Checkout Pages branch
         uses: actions/checkout@v5
         with:
