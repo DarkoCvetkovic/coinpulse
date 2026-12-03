@@ -30,6 +30,7 @@
 .public .compact-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #2c3c39; }
 .public .positive { color: #a9e7cf; }
 .public .insight-card p a { text-decoration: underline; text-underline-offset: 3px; }
+.public .chart-credit a, .public .news-credit a { text-decoration: underline; text-underline-offset: 3px; }
 .public .negative { color: #ffb3aa; }
 .public .inline-check { display: flex; gap: 10px; align-items: center; font-size: 14px; }
 .public .inline-check input { width: 20px; height: 20px; min-height: 20px; }

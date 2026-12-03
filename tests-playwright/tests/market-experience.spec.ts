@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 test.use({ storageState: { cookies: [], origins: [] } })
@@ -33,6 +34,25 @@ const quotes = [
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/public/market', r => r.fulfill({ json: quotes }))
 })
+
+for (const path of ['/asset/BTC', '/news', '/guide', '/']) {
+  test('Expanded public content is accessible at ' + path, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 })
+    await page.goto(path)
+    await expect(page.locator('h1')).toBeVisible()
+    if (path === '/asset/BTC') await expect(page.getByTestId('asset-research')).toBeVisible()
+    if (path === '/') {
+      await page.getByTestId('tab-Compare').click()
+      await expect(page.getByTestId('compare-research')).toBeVisible()
+    }
+    const result = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze()
+    expect(result.violations.map(v => ({ id: v.id, targets: v.nodes.map(n => n.target) }))).toEqual(
+      [],
+    )
+  })
+}
 
 test('Market metrics, categories, watchlist briefing and motion preference', async ({ page }) => {
   await page.goto('/')
