@@ -196,7 +196,7 @@ jobs:
         run: python3 .github/scripts/protect-public-reports.py sanitize-playwright tests-playwright/playwright-report/index.html
 
       - name: Upload HTML report
-        if: steps.protect_report.outcome == 'success'
+        if: always() && steps.protect_report.outcome == 'success'
         uses: actions/upload-artifact@v5
         with:
           name: playwright-report
@@ -255,6 +255,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Cache JMeter dependencies
+        uses: actions/cache@v5
+        with:
+          path: ~/.m2/repository
+          key: jmeter-${{ runner.os }}-${{ hashFiles('tests-jmeter/pom.xml') }}
+
+      - name: Check Maven transfer retry behavior
+        run: python3 .github/scripts/test-maven-transfer-retry.py
+
       - name: Boot the app
         uses: ./.github/actions/boot-app
         with:
@@ -271,7 +280,7 @@ jobs:
 
       - name: Run the baseline scenario
         working-directory: tests-jmeter
-        run: ./mvnw -B -ntp clean verify
+        run: bash ../.github/scripts/maven-with-transfer-retry.sh ./mvnw -B -ntp -U clean verify
 
       - name: Upload HTML dashboard
         if: always()
