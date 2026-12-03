@@ -35,7 +35,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/public/market', r => r.fulfill({ json: quotes }))
 })
 
-test('Logo keeps its C still while only the pulse travels right', async ({ page }) => {
+test('Summit marker climbs once above the stationary CPT monogram', async ({ page }) => {
   await page.goto('/')
   const scene = page.locator('.coin-scene')
   await expect(scene.locator('.brand-avatar')).toBeVisible()
@@ -44,30 +44,32 @@ test('Logo keeps its C still while only the pulse travels right', async ({ page 
   await expect(scene.locator('.brand-avatar')).toHaveCSS('width', '160px')
   const transforms = await scene.evaluate(el => {
     const svg = el.querySelector('svg')!
-    const trace = el.querySelector('.pulse-trace')!
+    const trace = el.querySelector('.summit')!
     const animation = trace.getAnimations()[0]
     animation.pause()
-    animation.currentTime = 1000
+    animation.currentTime = 0
     const start = new DOMMatrix(getComputedStyle(trace).transform).m41
     animation.currentTime = 5000
     return {
       start,
       end: new DOMMatrix(getComputedStyle(trace).transform).m41,
       svg: getComputedStyle(svg).transform,
-      c: getComputedStyle(svg.querySelector(':scope > path')!).transform,
+      letters: getComputedStyle(svg.querySelector('.monogram')!).transform,
+      iterations: animation.effect!.getTiming().iterations,
       opacity: getComputedStyle(trace).opacity,
     }
   })
-  expect(transforms.start).toBe(0)
-  expect(transforms.end).toBeGreaterThan(0)
+  expect(transforms.start).toBe(-28)
+  expect(transforms.end).toBe(0)
+  expect(transforms.iterations).toBe(1)
   expect(transforms.svg).toBe('none')
-  expect(transforms.c).toBe('none')
+  expect(transforms.letters).toBe('none')
   expect(transforms.opacity).toBe('1')
   await page.getByTestId('motion-toggle').click()
-  await expect(scene.locator('.pulse-trace')).toHaveCSS('animation-name', 'none')
+  await expect(scene.locator('.summit')).toHaveCSS('animation-name', 'none')
   await page.getByTestId('motion-toggle').click()
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(scene.locator('.pulse-trace')).toHaveCSS('animation-name', 'none')
+  await expect(scene.locator('.summit')).toHaveCSS('animation-name', 'none')
 })
 
 for (const path of ['/asset/BTC', '/news', '/guide', '/']) {

@@ -214,7 +214,7 @@ onUnmounted(() => {
 <template>
   <div class="public">
     <header>
-      <RouterLink to="/" class="wordmark"><BrandAvatar :animated="motion" /> Crypto Price Trail</RouterLink>
+      <RouterLink to="/" class="wordmark"><BrandAvatar aria-hidden="true" :animated="motion" /> Crypto Price Trail</RouterLink>
       <nav class="desk-nav" aria-label="Main navigation">
         <RouterLink
           v-for="page in marketPages"
