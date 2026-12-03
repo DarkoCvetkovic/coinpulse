@@ -32,7 +32,7 @@ export const marketPages = [
     title: 'Latest news',
     heading: 'Latest crypto news',
     description:
-      'Recent Ethereum Foundation announcements and Bitcoin Optech newsletters, with dates and links to the original publications.',
+      'Recent Ethereum Foundation announcements, Bitcoin Core releases and Bitcoin Optech newsletters, with dates and links to the original publications.',
   },
   {
     path: '/guide',
@@ -81,11 +81,15 @@ export const informationPages = [
     sections: [
       [
         'Saved on your device',
-        'Watchlist symbols and holding quantities are saved in this browser. To remove them, clear the stored site data for CoinPulse in your browser settings.',
+        'Watchlist symbols, holding quantities, purchase costs, animation preferences and observed price snapshots are saved in this browser. To remove them, clear the stored site data for CoinPulse in your browser settings.',
       ],
       [
         'Quote requests',
         'Opening the market requests a snapshot from the CoinPulse API. The hosting and API providers receive connection information, including your IP address.',
+      ],
+      [
+        'Optional historical charts',
+        'Charts connect to TradingView only after you choose Load interactive chart. TradingView receives connection information and applies its own privacy policy. CoinPulse does not send your entered holdings or purchase costs to the chart provider.',
       ],
       [
         'Advertising and external links',

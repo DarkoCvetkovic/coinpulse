@@ -14,7 +14,13 @@ import java.util.List;
 
 @RestController
 public class PublicMarketController {
-    public record Coin(String name, String symbol, double price, Double change, String updated) {}
+    public record Coin(String name, String symbol, double price, Double change, String updated,
+                       Long id, Double marketCap, Double volume24h, Double supply, Integer rank,
+                       Double change7d, Double change30d, List<String> tags) {
+        public Coin(String name, String symbol, double price, Double change, String updated) {
+            this(name, symbol, price, change, updated, null, null, null, null, null, null, null, List.of());
+        }
+    }
     private final Clock clock;
     private final String key;
     private final RestClient client;
@@ -52,7 +58,11 @@ public class PublicMarketController {
                     if ("USD".equals(quote.path("symbol").asText()) && quote.path("price").isNumber() && quote.path("last_updated").isTextual())
                         fresh.add(new Coin(row.path("name").asText(), row.path("symbol").asText(),
                                 quote.get("price").asDouble(), quote.path("percent_change_24h").isNumber()
-                                ? quote.get("percent_change_24h").asDouble() : null, quote.get("last_updated").asText()));
+                                ? quote.get("percent_change_24h").asDouble() : null, quote.get("last_updated").asText(),
+                                row.path("id").isIntegralNumber() ? row.get("id").asLong() : null,
+                                numeric(quote, "market_cap"), numeric(quote, "volume_24h"),
+                                numeric(row, "circulating_supply"), row.path("cmc_rank").isIntegralNumber() ? row.get("cmc_rank").asInt() : null,
+                                numeric(quote, "percent_change_7d"), numeric(quote, "percent_change_30d"), tags(row)));
                 }
                 if (!fresh.isEmpty()) snapshot = List.copyOf(fresh);
             } catch (org.springframework.web.client.RestClientException ignored) {
@@ -61,6 +71,19 @@ public class PublicMarketController {
         }
         if (snapshot.isEmpty()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
         return snapshot;
+    }
+
+    private static Double numeric(JsonNode node, String field) {
+        return node.path(field).isNumber() && Double.isFinite(node.get(field).asDouble()) ? node.get(field).asDouble() : null;
+    }
+
+    private static List<String> tags(JsonNode row) {
+        var result = new ArrayList<String>();
+        for (JsonNode tag : row.path("tags")) {
+            String value = tag.isTextual() ? tag.asText() : tag.path("slug").asText();
+            if (!value.isBlank() && result.size() < 20) result.add(value);
+        }
+        return List.copyOf(result);
     }
 }
 

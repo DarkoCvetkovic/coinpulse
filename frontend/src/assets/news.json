@@ -1,68 +1,115 @@
 [
   {
+    "source": "Ethereum Foundation",
+    "url": "https://blog.ethereum.org/en/2026/12/01/glamsterdam-hoodi-reschedule",
+    "title": "Glamsterdam Hoodi Testnet Reschedule",
+    "date": "2026-12-01",
+    "excerpt": "Following its activation on Sepolia on October 6, the Glamsterdam network upgrade is now scheduled for the Hoodi testnet. Glamsterdam advances Ethereum's L1 scaling roadmap with enshrined proposer-builder separation, block-level access…"
+  },
+  {
     "source": "Bitcoin Optech",
     "url": "https://bitcoinops.org/en/newsletters/2026/11/27/",
     "title": "Bitcoin Optech Newsletter #433",
-    "date": "2026-11-27"
+    "date": "2026-11-27",
+    "excerpt": "This week’s newsletter describes a vulnerability affecting older versions of Bitcoin Core, summarizes the disclosure of a denial-of-service vulnerability in Core Lightning, and relays discussion about refreshing the BIP editor team. Also…"
   },
   {
     "source": "Ethereum Foundation",
     "url": "https://blog.ethereum.org/en/2026/11/25/devcon-mumbai-wrap",
     "title": "Devcon 8 India Recap: Four Days in Mumbai, and What's Next",
-    "date": "2026-11-25"
+    "date": "2026-11-25",
+    "excerpt": "Thousands of builders at a global gathering of Ethereum communities and allies building open, secure and verifiable technology. From November 3–6, the Ethereum community gathered at the Jio World Convention Centre (JWCC) in Mumbai for…"
   },
   {
     "source": "Ethereum Foundation",
     "url": "https://blog.ethereum.org/en/2026/11/24/pqai-1",
     "title": "PQAI #1: One hash to rule them all — Keccak-256 for Ethereum's post-quantum, post-AI era",
-    "date": "2026-11-24"
+    "date": "2026-11-24",
+    "excerpt": "*This decision is the product of a multi-year effort, with many researchers and engineers inside and outside the EF contributing the ideas, proving breakthroughs, and feedback that got us here—including the Binius authors, the WHIR…"
   },
   {
     "source": "Ethereum Foundation",
     "url": "https://blog.ethereum.org/en/2026/11/23/pqai-0",
     "title": "PQAI #0: Preparing Ethereum for a post-quantum, post-AI world",
-    "date": "2026-11-23"
+    "date": "2026-11-23",
+    "excerpt": "Coming away from Devcon in Mumbai, one thing was clear across client teams, researchers, and the wider Ethereum community: people are ready to take on Ethereum's next major transition. The EF has been planning mitigations to the threat…"
   },
   {
     "source": "Bitcoin Optech",
     "url": "https://bitcoinops.org/en/newsletters/2026/11/20/",
     "title": "Bitcoin Optech Newsletter #432",
+    "date": "2026-11-20",
+    "excerpt": "This week’s newsletter summarizes an analysis of decentralized mining pool payouts, describes the disclosure of a fixed denial-of-service vulnerability in Eclair, and links to continued discussion about whether stale tip relay should…"
+  },
+  {
+    "source": "Bitcoin Core",
+    "url": "https://bitcoincore.org/en/2026/11/20/release-30.5/",
+    "title": "Bitcoin Core 30.5 released",
+    "date": "2026-11-20"
+  },
+  {
+    "source": "Bitcoin Core",
+    "url": "https://bitcoincore.org/en/2026/11/20/release-31.3/",
+    "title": "Bitcoin Core 31.3 released",
+    "date": "2026-11-20"
+  },
+  {
+    "source": "Bitcoin Core",
+    "url": "https://bitcoincore.org/en/2026/11/20/disclose-orphan-inv-stall/",
+    "title": "CVE-2026-117348 - Node stall through duplicate orphan announcements",
     "date": "2026-11-20"
   },
   {
     "source": "Bitcoin Optech",
     "url": "https://bitcoinops.org/en/newsletters/2026/11/13/",
     "title": "Bitcoin Optech Newsletter #431",
-    "date": "2026-11-13"
+    "date": "2026-11-13",
+    "excerpt": "This week’s newsletter links to draft BIPs for exfiltration-resistant signing, summarizes the disclosure of three vulnerabilities affecting older versions of Bitcoin Core, announces a plan for mining the testnet5 genesis block, and…"
+  },
+  {
+    "source": "Bitcoin Core",
+    "url": "https://bitcoincore.org/en/2026/11/10/disclose-cve-2025-62859/",
+    "title": "CVE-2025-62859 - Block processing stall via witness malleation",
+    "date": "2026-11-10"
+  },
+  {
+    "source": "Bitcoin Core",
+    "url": "https://bitcoincore.org/en/2026/11/10/disclose-cve-2025-62860/",
+    "title": "CVE-2025-62860 - Inbound Tor connections wrongly receive -whitelist permissions",
+    "date": "2026-11-10"
+  },
+  {
+    "source": "Bitcoin Core",
+    "url": "https://bitcoincore.org/en/2026/11/10/disclose-cve-2025-62861/",
+    "title": "CVE-2025-62861 - Block template creation halted by TRUC sibling eviction during reorg",
+    "date": "2026-11-10"
   },
   {
     "source": "Ethereum Foundation",
     "url": "https://blog.ethereum.org/en/2026/11/06/glamsterdam-8037-8038",
     "title": "EIP-8037/EIP-8038 Glamsterdam",
-    "date": "2026-11-06"
+    "date": "2026-11-06",
+    "excerpt": "Glamsterdam, the next update for Ethereum, is currently being tested on testnets. During these tests Chainsecurity has found a few projects that would be vulnerable after Glamsterdam since they rely on certain invariants. These invariants…"
   },
   {
     "source": "Bitcoin Optech",
     "url": "https://bitcoinops.org/en/newsletters/2026/11/06/",
     "title": "Bitcoin Optech Newsletter #430",
-    "date": "2026-11-06"
+    "date": "2026-11-06",
+    "excerpt": "This week’s newsletter summarizes continued discussion about using TCP hole punching to make nodes behind home routers reachable and describes a draft BIP for standardizing the spending policies that co-signers enforce when emulating…"
   },
   {
     "source": "Ethereum Foundation",
     "url": "https://blog.ethereum.org/en/2026/11/03/digital-pub-infra",
     "title": "Designing for sovereignty: Ethereum for digital public infrastructure",
-    "date": "2026-11-03"
+    "date": "2026-11-03",
+    "excerpt": "Public services increasingly rely on digital systems that enable institutions to collaborate across organizational and national boundaries. Such cooperation may involve government agencies verifying documents issued by other authorities,…"
   },
   {
     "source": "Bitcoin Optech",
     "url": "https://bitcoinops.org/en/newsletters/2026/10/30/",
     "title": "Bitcoin Optech Newsletter #429",
-    "date": "2026-10-30"
-  },
-  {
-    "source": "Ethereum Foundation",
-    "url": "https://blog.ethereum.org/en/2026/10/22/glamsterdam-hoodi-delay",
-    "title": "Glamsterdam on Hoodi Postponed",
-    "date": "2026-10-22"
+    "date": "2026-10-30",
+    "excerpt": "This week’s newsletter describes a protocol for creating silent payment transactions from multiparty wallets, summarizes the responsible disclosure of a denial-of-service vulnerability that affected older versions of Core Lightning, and…"
   }
 ]
