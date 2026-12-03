@@ -1,9 +1,9 @@
 {
-  "run": 47082924756,
+  "run": 47132814825,
   "attempt": 1,
   "branch": "main",
-  "commit": "9edae1309d1d8e5d9eea40238ad7150c7c6ffe59",
-  "date": "2026-12-03T10:15:05.756440+00:00",
+  "commit": "e463a123f88a97aa896fc5fc3332a6666d06cf9e",
+  "date": "2026-12-03T15:07:44.170430+00:00",
   "suites": {
     "backend": {
       "status": "success",
@@ -14,8 +14,8 @@
     "frontend": {
       "status": "success",
       "report": true,
-      "covered": 141,
-      "total": 142
+      "covered": 148,
+      "total": 149
     },
     "cypress": {
       "status": "success",
@@ -42,7 +42,7 @@
       "report": true,
       "requests": 184,
       "errors": 0,
-      "medianMs": 8.0
+      "medianMs": 7.0
     }
   }
 }
