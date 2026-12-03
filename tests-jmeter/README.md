@@ -63,7 +63,7 @@ database - they are about the application under test, not production infra.
 
 ## Architecture
 
-- `src/test/jmeter/coinpulse-api.jmx` - the single parameterized plan: a setUp
+- `src/test/jmeter/crypto-price-trail-api.jmx` - the single parameterized plan: a setUp
   thread group resets the seed, a Once Only controller signs in per virtual user
   and a JSON extractor captures the JWT, and the authenticated mix carries its own
   `Authorization: Bearer` header manager (scoped so the login request never sends
@@ -102,7 +102,7 @@ folder, so every run starts from a fresh `target/`.
 
 Every run writes the raw results (`.csv`) to `target/jmeter/results/` and a full
 JMeter HTML dashboard - throughput, percentiles, response-time charts per request -
-to `target/jmeter/reports/coinpulse-api/index.html`.
+to `target/jmeter/reports/crypto-price-trail-api/index.html`.
 
 Latest scheduled report:
 [JMeter dashboard](https://darkocvetkovic.github.io/crypto-price-trail/reports/jmeter/).

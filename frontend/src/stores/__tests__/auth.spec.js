@@ -10,7 +10,7 @@ vi.mock('../../api/authApi', () => ({
   },
 }))
 
-const STORAGE_KEY = 'coinpulse.auth'
+const STORAGE_KEY = 'crypto-price-trail.auth'
 const userSession = { token: 'user-jwt', username: 'standard_user', role: 'USER' }
 const adminSession = { token: 'admin-jwt', username: 'admin', role: 'ADMIN' }
 const credentials = { username: 'standard_user', password: 'unit-test-password' }

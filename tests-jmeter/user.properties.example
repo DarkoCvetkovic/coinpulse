@@ -1,4 +1,4 @@
 # Copy to user.properties (gitignored) and fill in the demo credentials.
 # In CI the same keys are provided from repository secrets.
-coinpulse.standard.username=CHANGE_ME
-coinpulse.standard.password=CHANGE_ME
+crypto.price.trail.standard.username=CHANGE_ME
+crypto.price.trail.standard.password=CHANGE_ME

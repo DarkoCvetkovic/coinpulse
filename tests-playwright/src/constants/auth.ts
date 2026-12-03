@@ -8,4 +8,4 @@ export const authStates = {
 export const signedOutState = { cookies: [], origins: [] }
 
 /** localStorage key under which the frontend persists the auth session. */
-export const sessionStorageKey = 'coinpulse.auth'
+export const sessionStorageKey = 'crypto-price-trail.auth'

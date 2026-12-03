@@ -34,7 +34,7 @@ target for UI test automation (see the repository root README).
 ```bash
 npm install
 npm run dev      # expects the backend on http://localhost:8080
-npm run build    # production build (base path /coinpulse/)
+npm run build    # production build (base path /crypto-price-trail/)
 npm run lint
 ```
 

@@ -23,4 +23,4 @@ Za mali budžet, prioritet su produkcijske kotacije sa pravima za javni prikaz u
 
 ### Custom domain
 
-Set the repository variable COINPULSE_PUBLIC_SITE_URL to the full public URL before deploying to a new domain. The build uses its pathname for assets and routes and its origin for canonical links and the sitemap. On Render, include the new HTTPS origin in COINPULSE_CORS_ALLOWEDORIGINS (Spring property coinpulse.cors.allowed-origins). Configure DNS and hosting for that domain when it is selected. The current deployment continues to use the existing Pages URL by default.
+Set the repository variable CRYPTO_PRICE_TRAIL_PUBLIC_SITE_URL to the full public URL before deploying to a new domain. The build uses its pathname for assets and routes and its origin for canonical links and the sitemap. On Render, include the new HTTPS origin in CRYPTO_PRICE_TRAIL_CORS_ALLOWEDORIGINS (Spring property crypto.price.trail.cors.allowed-origins). Configure DNS and hosting for that domain when it is selected. The current deployment continues to use the existing Pages URL by default.

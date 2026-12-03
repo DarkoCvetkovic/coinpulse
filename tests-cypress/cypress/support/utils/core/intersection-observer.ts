@@ -4,7 +4,7 @@ const RECHECK_EVENT = 'cypress:io-recheck'
  * Marker property set on the AUT window so a test can assert the shim really
  * installed before relying on it.
  */
-export const LAZY_SHIM_FLAG = '__coinpulseLazyShim'
+export const LAZY_SHIM_FLAG = '__cryptoPriceTrailLazyShim'
 
 interface FakeEntry {
   isIntersecting: boolean

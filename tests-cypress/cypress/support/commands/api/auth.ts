@@ -8,7 +8,7 @@ Cypress.Commands.add('login', (credentials: LoginCredentials = users.standard) =
   const { username, password, rememberMe = false } = credentials
 
   cy.session(
-    ['coinpulse', username, String(rememberMe)],
+    ['crypto-price-trail', username, String(rememberMe)],
     () => {
       cy.request<AuthSession>('POST', backendUrl(apiPaths.login), { username, password }).then(
         ({ body }) => {

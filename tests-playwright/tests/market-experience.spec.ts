@@ -117,7 +117,7 @@ test('Market metrics, categories, watchlist briefing and motion preference', asy
 
 test('Holding costs include fees, persist and exclude unpriced positions', async ({ page }) => {
   await page.addInitScript(() =>
-    localStorage.setItem('coinpulse-units', JSON.stringify({ BTC: 2, UNKNOWN: 5, ETH: 1 })),
+    localStorage.setItem('crypto-price-trail-units', JSON.stringify({ BTC: 2, UNKNOWN: 5, ETH: 1 })),
   )
   await page.goto('/')
   await page.getByTestId('tab-Holdings').click()
@@ -141,7 +141,7 @@ test('Previous visit compares timestamps and malformed browser state recovers', 
   page.on('pageerror', e => errors.push(e.message))
   await page.addInitScript(() => {
     localStorage.setItem(
-      'coinpulse-last-visit',
+      'crypto-price-trail-last-visit',
       JSON.stringify({
         savedAt: '2026-12-02T09:00:00Z',
         coins: [
@@ -152,11 +152,11 @@ test('Previous visit compares timestamps and malformed browser state recovers', 
       }),
     )
     localStorage.setItem(
-      'coinpulse-observations',
+      'crypto-price-trail-observations',
       JSON.stringify({ BTC: [null, {}, { time: 1, price: 0 }], ETH: {} }),
     )
-    localStorage.setItem('coinpulse-stars', '{}')
-    localStorage.setItem('coinpulse-units', '[]')
+    localStorage.setItem('crypto-price-trail-stars', '{}')
+    localStorage.setItem('crypto-price-trail-units', '[]')
   })
   await page.goto('/')
   await expect(page.getByTestId('return-brief')).toContainText('+20.00%')

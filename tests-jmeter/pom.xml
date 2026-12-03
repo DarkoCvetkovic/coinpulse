@@ -4,11 +4,11 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
-	<groupId>com.coinpulse</groupId>
-	<artifactId>coinpulse-tests-jmeter</artifactId>
+	<groupId>com.cryptopricetrail</groupId>
+	<artifactId>crypto-price-trail-tests-jmeter</artifactId>
 	<version>0.1.0</version>
 	<packaging>pom</packaging>
-	<name>coinpulse-tests-jmeter</name>
+	<name>crypto-price-trail-tests-jmeter</name>
 	<description>JMeter performance test suite for the Crypto Price Trail backend API</description>
 
 	<properties>
@@ -49,7 +49,7 @@
 					<generateReports>true</generateReports>
 					<resultsFileFormat>csv</resultsFileFormat>
 					<testFilesIncluded>
-						<jMeterTestFile>coinpulse-api.jmx</jMeterTestFile>
+						<jMeterTestFile>crypto-price-trail-api.jmx</jMeterTestFile>
 					</testFilesIncluded>
 					<customPropertiesFiles>
 						<file>${project.basedir}/scenarios/${scenario}.properties</file>

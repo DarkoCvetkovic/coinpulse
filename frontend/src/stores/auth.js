@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { authApi } from '../api/authApi'
 
-const STORAGE_KEY = 'coinpulse.auth'
+const STORAGE_KEY = 'crypto-price-trail.auth'
 
 function readPersistedSession() {
   // "Remember me" sessions live in localStorage, ordinary ones in sessionStorage

@@ -1,4 +1,4 @@
-const SESSION_STORAGE_KEY = 'coinpulse.auth'
+const SESSION_STORAGE_KEY = 'crypto-price-trail.auth'
 
 export function seedAuthSession(session: unknown, rememberMe: boolean): void {
   cy.window().then(win => {

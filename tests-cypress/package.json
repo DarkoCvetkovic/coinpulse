@@ -1,5 +1,5 @@
 {
-  "name": "coinpulse-tests-cypress",
+  "name": "crypto-price-trail-tests-cypress",
   "version": "0.1.0",
   "private": true,
   "description": "Standalone Cypress end-to-end suite for Crypto Price Trail (UI and API). Runs against a locally running frontend and backend and shares no dependencies with the frontend project.",

@@ -16,24 +16,24 @@ import ObservedSparkline from '../components/market/ObservedSparkline.vue'
 import { coinProfiles } from '../assets/coinProfiles'
 import { sortedCoins, compactMoney, percent, normalizeObservations, normalizeQuotes } from '../utils/marketAnalytics'
 const category = ref(''), sort = ref('rank'), newsQuery = ref(''), newsSource = ref('')
-const savedVisit = load('coinpulse-last-visit', null)
+const savedVisit = load('crypto-price-trail-last-visit', null)
 const previousVisit = savedVisit && Number.isFinite(Date.parse(savedVisit.savedAt)) && Array.isArray(savedVisit.coins) ? savedVisit : null
-const observationData = load('coinpulse-observations', {})
+const observationData = load('crypto-price-trail-observations', {})
 const observations = ref(Object.fromEntries(Object.entries(observationData && typeof observationData === 'object' && !Array.isArray(observationData) ? observationData : {}).map(([key, points]) => [key, normalizeObservations(points)])))
 let recordedVisit = false
 const categories = computed(() => [...new Set(coins.value.flatMap(c => [coinProfiles[c.symbol]?.category, ...(c.tags || [])]).filter(Boolean))].sort())
 const filteredNews = computed(() => news.filter(n => (!newsSource.value || n.source === newsSource.value) && (n.title+' '+n.source).toLowerCase().includes(newsQuery.value.trim().toLowerCase())))
 const newsSources = [...new Set(news.map(n=>n.source))]
-const motion = ref(load('coinpulse-motion', true) !== false)
+const motion = ref(load('crypto-price-trail-motion', true) !== false)
 const showMetrics = ref(false)
 function toggleMotion() {
   motion.value = !motion.value
-  save('coinpulse-motion', motion.value)
+  save('crypto-price-trail-motion', motion.value)
 }
 const licenseUrl = import.meta.env.BASE_URL + 'licenses/bitcoin-optech.txt'
 const amount = ref(1)
 const targetCurrency = ref('USD')
-const snapshotKey = 'coinpulse-provider-quotes-v1'
+const snapshotKey = 'crypto-price-trail-provider-quotes-v1'
 function validQuotes(data) {
   return (
     Array.isArray(data) &&
@@ -101,8 +101,8 @@ function load(key, fallback) {
     return fallback
   }
 }
-const storedStars = load('coinpulse-stars', [])
-const storedHoldings = load('coinpulse-units', {})
+const storedStars = load('crypto-price-trail-stars', [])
+const storedHoldings = load('crypto-price-trail-units', {})
 const stars = ref(Array.isArray(storedStars) ? storedStars.filter(s => typeof s === 'string') : []),
   holdings = ref(Object.fromEntries(Object.entries(storedHoldings && typeof storedHoldings === 'object' && !Array.isArray(storedHoldings) ? storedHoldings : {}).filter(([, value]) => Number.isFinite(value) && value >= 0)))
 function save(key, value) {
@@ -114,12 +114,12 @@ function save(key, value) {
 }
 function toggle(s) {
   stars.value = stars.value.includes(s) ? stars.value.filter((x) => x !== s) : [...stars.value, s]
-  save('coinpulse-stars', stars.value)
+  save('crypto-price-trail-stars', stars.value)
 }
 function saveUnits() {
   if (!Number.isFinite(units.value) || units.value < 0) return
   holdings.value[selected.value] = units.value
-  save('coinpulse-units', holdings.value)
+  save('crypto-price-trail-units', holdings.value)
   if (!notice.value.startsWith('Storage unavailable'))
     notice.value = selected.value + ' quantity saved.'
 }
@@ -177,7 +177,7 @@ async function refresh() {
     if (!validQuotes(data)) throw new Error('Invalid market response')
     coins.value = normalizeQuotes(data)
     if (!recordedVisit) {
-      save('coinpulse-last-visit', { savedAt: new Date().toISOString(), coins: data.map(c=>({ symbol:c.symbol, price:c.price, updated:c.updated })) })
+      save('crypto-price-trail-last-visit', { savedAt: new Date().toISOString(), coins: data.map(c=>({ symbol:c.symbol, price:c.price, updated:c.updated })) })
       recordedVisit = true
     }
     for (const c of data) {
@@ -186,7 +186,7 @@ async function refresh() {
       if (!points.length || time > points.at(-1).time) points.push({ time, price: c.price })
       observations.value[c.symbol] = points.slice(-720)
     }
-    save('coinpulse-observations', observations.value)
+    save('crypto-price-trail-observations', observations.value)
     selected.value = active.value.symbol
     live.value = true
     try {

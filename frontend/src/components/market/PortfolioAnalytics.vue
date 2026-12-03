@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { money, percent, positionValue } from '../../utils/marketAnalytics'
 const props = defineProps({ coins: { type: Array, required: true }, holdings: { type: Object, required: true } })
 let saved
-try { saved = JSON.parse(localStorage.getItem('coinpulse-costs') || '{}') } catch { saved = {} }
+try { saved = JSON.parse(localStorage.getItem('crypto-price-trail-costs') || '{}') } catch { saved = {} }
 const costs = ref(saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {})
 const symbol = ref(''), cost = ref(''), fees = ref(0), notice = ref('')
 const symbols = computed(() => Object.keys(props.holdings).filter(s => Number.isFinite(props.holdings[s]) && props.holdings[s] > 0))
@@ -18,7 +18,7 @@ watch(symbol, selectCost, { immediate: true })
 function saveCost() {
   if (!symbol.value || cost.value === '' || !Number.isFinite(Number(cost.value)) || Number(cost.value) < 0 || !Number.isFinite(Number(fees.value)) || Number(fees.value) < 0) { notice.value = 'Enter a non-negative purchase price and fee amount.'; return }
   costs.value[symbol.value] = { price: Number(cost.value), fees: Number(fees.value) }
-  try { localStorage.setItem('coinpulse-costs', JSON.stringify(costs.value)); notice.value = 'Cost basis saved on this device.' } catch { notice.value = 'Storage unavailable. Cost basis lasts for this session.' }
+  try { localStorage.setItem('crypto-price-trail-costs', JSON.stringify(costs.value)); notice.value = 'Cost basis saved on this device.' } catch { notice.value = 'Storage unavailable. Cost basis lasts for this session.' }
 }
 </script>
 <template>

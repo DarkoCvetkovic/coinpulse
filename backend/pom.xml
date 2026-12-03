@@ -8,10 +8,10 @@
 		<version>3.5.3</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.coinpulse</groupId>
-	<artifactId>coinpulse-backend</artifactId>
+	<groupId>com.cryptopricetrail</groupId>
+	<artifactId>crypto-price-trail-backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>coinpulse-backend</name>
+	<name>crypto-price-trail-backend</name>
 	<description>Crypto Price Trail REST API backend</description>
 
 	<properties>

@@ -20,7 +20,7 @@ live market feed. This is not a real trading service and provides no investment 
 The API starts on `http://localhost:8080`:
 
 - Swagger UI: http://localhost:8080/swagger-ui.html
-- H2 console: http://localhost:8080/h2-console (JDBC URL `jdbc:h2:mem:coinpulse`, user `sa`, empty password)
+- H2 console: http://localhost:8080/h2-console (JDBC URL `jdbc:h2:mem:crypto-price-trail`, user `sa`, empty password)
 
 ## Test accounts (seed data)
 

@@ -83,8 +83,8 @@ Commands are shown for Windows; on Linux/macOS use `./mvnw` instead of `.\mvnw.c
 | `.\mvnw.cmd test`                            | All tests, headless Edge                |
 | `.\mvnw.cmd test "-Dtest=*SmokeTest"`        | Only the smoke set (fast health check)  |
 | `.\mvnw.cmd test "-Dtest=LoginErrorsTest"`   | One class                               |
-| `.\mvnw.cmd test "-DCOINPULSE_HEADLESS=false"` | Watch the browser                     |
-| `.\mvnw.cmd test "-DCOINPULSE_BROWSER=chrome"` | Another browser (chrome, firefox)     |
+| `.\mvnw.cmd test "-DCRYPTO_PRICE_TRAIL_HEADLESS=false"` | Watch the browser                     |
+| `.\mvnw.cmd test "-DCRYPTO_PRICE_TRAIL_BROWSER=chrome"` | Another browser (chrome, firefox)     |
 | `.\mvnw.cmd allure:serve`                    | Build and open the Allure report        |
 
 Configuration precedence: JVM system property, then environment variable, then

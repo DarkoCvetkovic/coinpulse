@@ -63,7 +63,7 @@ jobs:
 
       - name: Build
         env:
-          VITE_PUBLIC_SITE_URL: ${{ vars.COINPULSE_PUBLIC_SITE_URL }}
+          VITE_PUBLIC_SITE_URL: ${{ vars.CRYPTO_PRICE_TRAIL_PUBLIC_SITE_URL }}
         working-directory: frontend
         run: npm run build
 

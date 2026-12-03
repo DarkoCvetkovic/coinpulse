@@ -211,7 +211,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      COINPULSE_BROWSER: chrome
+      CRYPTO_PRICE_TRAIL_BROWSER: chrome
       STANDARD_USERNAME: ${{ secrets.STANDARD_USERNAME }}
       STANDARD_PASSWORD: ${{ secrets.STANDARD_PASSWORD }}
       LOCKED_USERNAME: ${{ secrets.LOCKED_USERNAME }}
@@ -278,7 +278,7 @@ jobs:
           STANDARD_USERNAME: ${{ secrets.STANDARD_USERNAME }}
           STANDARD_PASSWORD: ${{ secrets.STANDARD_PASSWORD }}
         run: |
-          printf 'coinpulse.standard.username=%s\ncoinpulse.standard.password=%s\n' \
+          printf 'crypto.price.trail.standard.username=%s\ncrypto.price.trail.standard.password=%s\n' \
             "$STANDARD_USERNAME" "$STANDARD_PASSWORD" > user.properties
 
       - name: Run the baseline scenario
@@ -290,7 +290,7 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: jmeter-dashboard
-          path: tests-jmeter/target/jmeter/reports/coinpulse-api/
+          path: tests-jmeter/target/jmeter/reports/crypto-price-trail-api/
           retention-days: 14
 
   publish-reports:
