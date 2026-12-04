@@ -8,7 +8,7 @@ crypto-price-trail-backend,com.cryptopricetrail.backend.controller,CoinControlle
 crypto-price-trail-backend,com.cryptopricetrail.backend.controller,TransactionController,12,131,0,0,1,28,2,10,2,10
 crypto-price-trail-backend,com.cryptopricetrail.backend.controller,PublicMarketController.Coin,0,58,0,0,0,3,0,2,0,2
 crypto-price-trail-backend,com.cryptopricetrail.backend.controller,CoinLogoController,18,85,2,6,2,22,3,7,1,5
-crypto-price-trail-backend,com.cryptopricetrail.backend.controller,PublicMarketController,0,295,4,34,0,43,4,20,0,5
+crypto-price-trail-backend,com.cryptopricetrail.backend.controller,PublicMarketController,7,320,4,36,2,47,4,22,0,6
 crypto-price-trail-backend,com.cryptopricetrail.backend.controller,PortfolioController,8,144,4,10,1,31,4,7,0,4
 crypto-price-trail-backend,com.cryptopricetrail.backend.controller,TestController,35,32,4,0,6,10,4,2,2,2
 crypto-price-trail-backend,com.cryptopricetrail.backend.controller,WatchlistController,7,101,0,2,0,21,1,7,1,6
