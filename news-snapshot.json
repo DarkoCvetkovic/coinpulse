@@ -1,5 +1,12 @@
 [
   {
+    "source": "Bitcoin Optech",
+    "url": "https://bitcoinops.org/en/newsletters/2026/12/04/",
+    "title": "Bitcoin Optech Newsletter #434",
+    "date": "2026-12-04",
+    "excerpt": "This week’s newsletter relays a joint statement from nine developers prioritizing post-quantum signatures for Bitcoin, describes a STARK proof of the UTXO set, summarizes a census of outputs whose keys or scripts are already onchain, and…"
+  },
+  {
     "source": "Ethereum Foundation",
     "url": "https://blog.ethereum.org/en/2026/12/01/glamsterdam-hoodi-reschedule",
     "title": "Glamsterdam Hoodi Testnet Reschedule",
