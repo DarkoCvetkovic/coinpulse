@@ -53,6 +53,9 @@ jobs:
           ref: gh-pages
           path: .pages
 
+      - name: Refresh market quotes
+        run: node frontend/scripts/refresh_market.mjs .pages/market-snapshot.json
+
       - name: Refresh publisher headlines
         run: |
           if [ -s .pages/news-snapshot.json ]; then

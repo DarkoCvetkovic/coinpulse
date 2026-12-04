@@ -220,7 +220,8 @@ test('Guest can return to public markets from login and from an unknown address'
   }
 })
 
-test('First visit during an outage, retry, and offline reload', async ({ page }) => {
+test('First visit during an outage, automatic retry, and offline reload', async ({ page }) => {
+  await page.clock.install()
   let offline = true
   const updated = new Date().toISOString()
   await page.route('**/api/public/market', route => offline
@@ -228,10 +229,11 @@ test('First visit during an outage, retry, and offline reload', async ({ page })
     : route.fulfill({ json: [{ name: 'Bitcoin', symbol: 'BTC', price: 321, change: 1, updated }] }))
   await page.goto('/')
   const source = page.getByTestId('source')
-  await expect(source).toContainText('currently unavailable')
-  await expect(page.locator('.quotes')).toHaveCount(0)
+  await expect(source).toContainText('Delayed · ')
+  await expect(page.locator('.quotes tbody')).toContainText('Bitcoin')
+  await expect(page.getByRole('button', { name: 'Retry prices' })).toBeVisible()
   offline = false
-  await page.getByRole('button', { name: 'Retry prices' }).click()
+  await page.clock.fastForward(30000)
   await expect(source).toContainText('CoinMarketCap')
   const stamp = (await source.innerText()).split(' · ')[1]
   offline = true

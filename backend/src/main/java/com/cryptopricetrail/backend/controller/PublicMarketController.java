@@ -21,6 +21,7 @@ public class PublicMarketController {
             this(name, symbol, price, change, updated, null, null, null, null, null, null, null, List.of());
         }
     }
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(PublicMarketController.class);
     private final Clock clock;
     private final String key;
     private final RestClient client;
@@ -65,9 +66,13 @@ public class PublicMarketController {
                                 numeric(quote, "percent_change_7d"), numeric(quote, "percent_change_30d"), tags(row)));
                 }
                 if (!fresh.isEmpty()) snapshot = List.copyOf(fresh);
-            } catch (org.springframework.web.client.RestClientException ignored) {
-                // Keep the provider timestamp on the last successful snapshot.
+                else log.warn("Market provider returned no usable USD quotes");
+            } catch (org.springframework.web.client.RestClientResponseException error) {
+                log.warn("Market provider returned HTTP {}", error.getStatusCode().value());
+            } catch (org.springframework.web.client.RestClientException error) {
+                log.warn("Market provider request failed ({})", error.getClass().getSimpleName());
             }
+            if (snapshot.isEmpty()) nextAttempt = now.plusSeconds(30);
         }
         if (snapshot.isEmpty()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
         return snapshot;

@@ -1,0 +1,28 @@
+name: Public market health
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_run:
+    workflows: ['pages build and deployment']
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  market:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests-playwright/package-lock.json
+      - run: npm ci
+        working-directory: tests-playwright
+      - run: npx playwright install --with-deps chromium
+        working-directory: tests-playwright
+      - run: node tests-playwright/scripts/check-public-market.mjs
+        env:
+          PUBLIC_SITE_URL: ${{ vars.CRYPTO_PRICE_TRAIL_PUBLIC_SITE_URL }}

@@ -1,6 +1,8 @@
 <script setup>
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
+import publishedQuotes from '../assets/market-snapshot.json'
+import { latestSnapshot, validQuotes } from '../utils/marketSnapshot'
 import news from '../assets/news.json'
 import { marketPages, informationPages } from '../marketPages'
 import './public.css'
@@ -34,27 +36,13 @@ const licenseUrl = import.meta.env.BASE_URL + 'licenses/bitcoin-optech.txt'
 const amount = ref(1)
 const targetCurrency = ref('USD')
 const snapshotKey = 'crypto-price-trail-provider-quotes-v1'
-function validQuotes(data) {
-  return (
-    Array.isArray(data) &&
-    data.length > 0 &&
-    data.every(
-      (c) =>
-        typeof c?.name === 'string' &&
-        c.name.length &&
-        typeof c.symbol === 'string' &&
-        c.symbol.length &&
-        Number.isFinite(c.price) &&
-        c.price > 0 &&
-        (c.change == null || Number.isFinite(c.change)) &&
-        typeof c.updated === 'string' &&
-        Number.isFinite(Date.parse(c.updated))
-    )
-  )
-}
-const savedQuotes = load(snapshotKey, [])
+const savedQuotes = latestSnapshot(
+  load(snapshotKey, []),
+  load('coinpulse-provider-quotes-v1', []),
+  publishedQuotes,
+)
 const loading = ref(false)
-const coins = ref(validQuotes(savedQuotes) ? normalizeQuotes(savedQuotes) : []),
+const coins = ref(normalizeQuotes(savedQuotes)),
   query = ref(''),
   tab = ref('Market'),
   selected = ref(coins.value[0]?.symbol ?? 'BTC'),
@@ -167,10 +155,11 @@ const status = computed(() => {
 })
 async function refresh() {
   if (loading.value) return
+  clearTimeout(timer)
   loading.value = true
   try {
     const r = await fetch((import.meta.env.VITE_API_BASE_URL || '') + '/api/public/market', {
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(75000),
     })
     if (!r.ok) throw new Error(String(r.status))
     const data = await r.json()
@@ -198,16 +187,19 @@ async function refresh() {
     live.value = false
   } finally {
     loading.value = false
+    if (mounted) timer = setTimeout(refresh, live.value ? 300000 : 30000)
   }
 }
 let timer, clock
+let mounted = false
 onMounted(() => {
+  mounted = true
   refresh()
-  timer = setInterval(refresh, 300000)
   clock = setInterval(() => (now.value = Date.now()), 30000)
 })
 onUnmounted(() => {
-  clearInterval(timer)
+  mounted = false
+  clearTimeout(timer)
   clearInterval(clock)
 })
 </script>
@@ -230,8 +222,8 @@ onUnmounted(() => {
         <h1>{{ marketPages[0].heading }}<span>.</span></h1>
         <p class="hero-dek">Understand the market. Follow what matters to you.</p>
         <p class="muted" data-testid="source" role="status">{{ status }}</p>
+        <button v-if="!live && !loading" type="button" @click="refresh">Retry prices</button>
         <template v-if="!coins.length">
-          <button v-if="!loading" type="button" @click="refresh">Retry prices</button>
           <p><RouterLink to="/news">Read the latest crypto news →</RouterLink></p>
         </template>
         <button class="motion-toggle" data-testid="motion-toggle" :aria-pressed="motion" @click="toggleMotion">{{ motion ? 'Pause' : 'Resume' }} animation</button>
