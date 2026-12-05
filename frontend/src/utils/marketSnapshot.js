@@ -22,5 +22,21 @@ export function snapshotTime(quotes) {
 }
 
 export function latestSnapshot(...snapshots) {
-  return snapshots.filter(validQuotes).sort((a, b) => snapshotTime(b) - snapshotTime(a))[0] ?? []
+  const valid = snapshots.filter(validQuotes).sort((a, b) => snapshotTime(b) - snapshotTime(a))
+  const newest = new Map()
+  for (const quotes of valid) {
+    for (const coin of quotes) {
+      const prior = newest.get(coin.symbol)
+      if (!prior || Date.parse(coin.updated) > Date.parse(prior.updated)) newest.set(coin.symbol, coin)
+    }
+  }
+  return (valid[0] ?? []).map(coin => newest.get(coin.symbol))
+}
+
+export function assertHealthyMarket(quotes, now = Date.now()) {
+  if (!validQuotes(quotes)) throw new Error('Invalid market quotes or provider timestamps')
+  if (quotes.length !== 20 || new Set(quotes.map(c => c.symbol)).size !== 20)
+    throw new Error('Expected 20 distinct market assets')
+  if (now - snapshotTime(quotes) > 30 * 60000) throw new Error('Market quotes are over 30 minutes old')
+  if (quotes.some(c => Date.parse(c.updated) > now + 60000)) throw new Error('Market quote timestamp is in the future')
 }

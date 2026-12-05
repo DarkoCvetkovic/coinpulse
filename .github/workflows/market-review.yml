@@ -1,0 +1,47 @@
+name: Market web regression
+on:
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - 'tests-playwright/**'
+      - 'tests-cypress/**'
+      - '.github/workflows/market-review.yml'
+permissions:
+  contents: read
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      STANDARD_USERNAME: standard_user
+      STANDARD_PASSWORD: Test123!
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: Admin123!
+      LOCKED_USERNAME: locked_user
+      LOCKED_PASSWORD: Test123!
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/boot-app
+      - working-directory: tests-playwright
+        run: npm ci
+      - working-directory: tests-playwright
+        run: npx playwright install --with-deps chromium firefox webkit
+      - working-directory: tests-playwright
+        run: npm test
+  cypress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CYPRESS_STANDARD_USERNAME: standard_user
+      CYPRESS_STANDARD_PASSWORD: Test123!
+      CYPRESS_ADMIN_USERNAME: admin
+      CYPRESS_ADMIN_PASSWORD: Admin123!
+      CYPRESS_LOCKED_USERNAME: locked_user
+      CYPRESS_LOCKED_PASSWORD: Test123!
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/boot-app
+      - working-directory: tests-cypress
+        run: npm ci
+      - working-directory: tests-cypress
+        run: npm run cy:run

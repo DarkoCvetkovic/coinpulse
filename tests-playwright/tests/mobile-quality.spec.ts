@@ -14,7 +14,7 @@ test('Mobile navigation, price table and privacy dialog are accessible and fit t
   page,
   browserName,
 }) => {
-  const snapshotTime = '2026-12-01T12:00:00.000Z'
+  const snapshotTime = new Date().toISOString()
   await page.clock.setFixedTime(new Date(snapshotTime))
   await serveMarketQuotes(page, snapshotTime)
   await page.goto('/')

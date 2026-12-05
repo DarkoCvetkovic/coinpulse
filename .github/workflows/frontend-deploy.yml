@@ -71,6 +71,19 @@ jobs:
         run: npm run build
 
 
+      - name: Check published asset routes over HTTP
+        env:
+          SITE_URL: ${{ vars.CRYPTO_PRICE_TRAIL_PUBLIC_SITE_URL }}
+        run: |
+          base=$(node -p "new URL(process.env.SITE_URL || 'https://darkocvetkovic.github.io/crypto-price-trail/').pathname.replace(/\/?$/, '/')")
+          root=$(mktemp -d)
+          mkdir -p "$root$base"
+          cp -a frontend/dist/. "$root$base"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$root" &
+          trap 'kill "$!"' EXIT
+          curl --retry 5 --retry-connrefused -fsS "http://127.0.0.1:8765$base" -o /dev/null
+          node frontend/scripts/check_market_routes.mjs "http://127.0.0.1:8765$base"
+
       - name: Publish frontend
         env:
           GH_TOKEN: ${{ github.token }}

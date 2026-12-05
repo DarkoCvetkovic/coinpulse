@@ -2,7 +2,7 @@
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import publishedQuotes from '../assets/market-snapshot.json'
-import { latestSnapshot, validQuotes } from '../utils/marketSnapshot'
+import { latestSnapshot, snapshotTime, validQuotes } from '../utils/marketSnapshot'
 import news from '../assets/news.json'
 import { marketPages, informationPages } from '../marketPages'
 import './public.css'
@@ -36,11 +36,13 @@ const licenseUrl = import.meta.env.BASE_URL + 'licenses/bitcoin-optech.txt'
 const amount = ref(1)
 const targetCurrency = ref('USD')
 const snapshotKey = 'crypto-price-trail-provider-quotes-v1'
-const savedQuotes = latestSnapshot(
-  load(snapshotKey, []),
-  load('coinpulse-provider-quotes-v1', []),
-  publishedQuotes,
-)
+function cachedQuotes() {
+  return latestSnapshot(load(snapshotKey, []), load('coinpulse-provider-quotes-v1', []))
+}
+const cached = cachedQuotes()
+const savedQuotes = latestSnapshot(cached, publishedQuotes)
+const origin = ref(savedQuotes.every(c => cached.includes(c)) ? 'Browser cache'
+  : savedQuotes.every(c => publishedQuotes.includes(c)) ? 'Published snapshot' : 'Published snapshot and browser cache')
 const loading = ref(false)
 const coins = ref(normalizeQuotes(savedQuotes)),
   query = ref(''),
@@ -146,13 +148,26 @@ const change = (n) => (n == null ? 'Unavailable' : (n > 0 ? '+' : '') + n.toFixe
 const status = computed(() => {
   if (!coins.value.length)
     return loading.value ? 'Loading market prices…' : 'Market prices are currently unavailable.'
-  const time = Math.min(...coins.value.map((c) => Date.parse(c.updated)))
-  return (
-    (!live.value || now.value - time > 600000 ? 'Delayed' : 'CoinMarketCap') +
-    ' · ' +
-    new Date(time).toLocaleString()
-  )
+  const time = snapshotTime(coins.value)
+  const minutes = Math.max(0, Math.floor((now.value - time) / 60000))
+  const age = minutes ? minutes + ' min ago' : 'less than a minute ago'
+  return (live.value && minutes < 10 ? '' : 'Delayed · ') + origin.value +
+    ' · ' + new Date(time).toLocaleString() + ' · ' + age
 })
+function recordVisit() {
+  if (recordedVisit || !coins.value.length) return
+  const stored = load('crypto-price-trail-last-visit', null)
+  const baseline = new Map()
+  for (const c of [...(Array.isArray(stored?.coins) ? stored.coins : []), ...coins.value]) {
+    if (!c?.symbol || !Number.isFinite(c.price) || c.price <= 0 || !Number.isFinite(Date.parse(c.updated))) continue
+    const prior = baseline.get(c.symbol)
+    if (!prior || Date.parse(c.updated) > Date.parse(prior.updated)) {
+      baseline.set(c.symbol, { symbol: c.symbol, price: c.price, updated: c.updated })
+    }
+  }
+  save('crypto-price-trail-last-visit', { savedAt: new Date().toISOString(), coins: [...baseline.values()] })
+  recordedVisit = true
+}
 async function refresh() {
   if (loading.value) return
   clearTimeout(timer)
@@ -164,28 +179,33 @@ async function refresh() {
     if (!r.ok) throw new Error(String(r.status))
     const data = await r.json()
     if (!validQuotes(data)) throw new Error('Invalid market response')
-    coins.value = normalizeQuotes(data)
-    if (!recordedVisit) {
-      save('crypto-price-trail-last-visit', { savedAt: new Date().toISOString(), coins: data.map(c=>({ symbol:c.symbol, price:c.price, updated:c.updated })) })
-      recordedVisit = true
+    if (!mounted) return
+    const cache = cachedQuotes()
+    const accepted = latestSnapshot(data, coins.value, cache, publishedQuotes)
+    const apiQuotes = accepted.filter(c => data.includes(c))
+    const apiCount = apiQuotes.length
+    if (apiCount || accepted.some(c => cache.includes(c))) {
+      origin.value = apiCount === accepted.length ? 'CoinMarketCap API'
+        : apiCount ? 'CoinMarketCap API and saved quotes' : 'Browser cache'
     }
-    for (const c of data) {
-      const time = Date.parse(c.updated)
-      const points = normalizeObservations(observations.value[c.symbol]).filter(p=>p.time >= time-30*86400000 && p.time <= time)
-      if (!points.length || time > points.at(-1).time) points.push({ time, price: c.price })
-      observations.value[c.symbol] = points.slice(-720)
+    coins.value = normalizeQuotes(accepted)
+    live.value = apiCount === accepted.length
+    if (apiCount) {
+      for (const c of apiQuotes) {
+        const time = Date.parse(c.updated)
+        const points = normalizeObservations(observations.value[c.symbol])
+        if (points.length && time <= points.at(-1).time) continue
+        points.push({ time, price: c.price })
+        observations.value[c.symbol] = points.filter(p => p.time >= time - 30 * 86400000).slice(-720)
+      }
+      save('crypto-price-trail-observations', observations.value)
+      save(snapshotKey, accepted)
     }
-    save('crypto-price-trail-observations', observations.value)
     selected.value = active.value.symbol
-    live.value = true
-    try {
-      localStorage.setItem(snapshotKey, JSON.stringify(data))
-    } catch {
-      /* Storage is optional. */
-    }
   } catch {
     live.value = false
   } finally {
+    if (mounted) recordVisit()
     loading.value = false
     if (mounted) timer = setTimeout(refresh, live.value ? 300000 : 30000)
   }
@@ -194,10 +214,13 @@ let timer, clock
 let mounted = false
 onMounted(() => {
   mounted = true
+  window.addEventListener('pagehide', recordVisit)
   refresh()
   clock = setInterval(() => (now.value = Date.now()), 30000)
 })
 onUnmounted(() => {
+  recordVisit()
+  window.removeEventListener('pagehide', recordVisit)
   mounted = false
   clearTimeout(timer)
   clearInterval(clock)
@@ -320,6 +343,7 @@ onUnmounted(() => {
         <div class="board-controls">
           <label>Category<select v-model="category" data-testid="market-category"><option value="">All categories</option><option v-for="c in categories" :key="c">{{ c }}</option></select></label>
           <label>Sort by<select v-model="sort" data-testid="market-sort"><option value="rank">Provider rank</option><option value="name">Name A-Z</option><option value="price">Price: high to low</option><option value="cap">Market cap: high to low</option><option value="volume">Volume: high to low</option><option value="gain">24h change: high to low</option><option value="week">7d change: high to low</option></select></label>
+          <button v-if="query || category" type="button" @click="query=''; category=''">Clear filters</button>
           <span class="muted">{{ visible.length }} assets · USD</span>
         </div>
         <button class="mobile-metrics-toggle" data-testid="more-metrics" :aria-expanded="showMetrics" @click="showMetrics=!showMetrics">{{ showMetrics ? 'Fewer' : 'More' }} table metrics</button>
@@ -383,9 +407,9 @@ onUnmounted(() => {
         </table></div>
         <p v-if="!visible.length">
           {{
-            query.trim()
-              ? 'No matching assets. Try another name or symbol.'
-              : 'No matching assets. Star an asset in Market to save it here.'
+            tab === 'Watchlist' && !stars.length ? 'Star an asset in Market to save it here.'
+              : query.trim() || category ? 'No matching assets for these filters.'
+              : 'No saved assets in the current market snapshot.'
           }}
         </p></template
       >
@@ -634,6 +658,7 @@ onUnmounted(() => {
         <strong>◈ Crypto Price Trail</strong>
         <p>Cryptocurrency prices, tools and market analysis.</p>
         <small>{{ status }}</small>
+        <button v-if="path !== '/' && coins.length && !live && !loading" type="button" @click="refresh">Retry prices</button>
       </div>
       <div>
         <strong>Explore</strong

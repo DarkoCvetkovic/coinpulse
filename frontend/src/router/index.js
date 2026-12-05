@@ -116,7 +116,7 @@ router.beforeEach((to) => {
 
 export default router
 import { marketPages, informationPages, assetPage } from '../marketPages'
-import assets from '../assets/asset-directory.json'
+import assets from '../assets/market-snapshot.json'
 
 router.afterEach((route) => {
   const path = route.path.replace(/\/$/, '') || '/'

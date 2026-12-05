@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import { marketPages, informationPages, assetPage } from './src/marketPages.js'
 
-const coins = JSON.parse(fs.readFileSync(new URL('./src/assets/asset-directory.json', import.meta.url)))
+const coins = JSON.parse(fs.readFileSync(new URL('./src/assets/market-snapshot.json', import.meta.url)))
 const pages = [...marketPages, ...informationPages, ...coins.map(assetPage)]
 const escape = (value) =>
   value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
