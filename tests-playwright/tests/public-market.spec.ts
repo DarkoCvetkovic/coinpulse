@@ -34,7 +34,8 @@ test('Provider timestamp marks stale snapshots', async ({ page }) => {
   )
   await page.goto('/')
   await expect(page.getByTestId('source')).toContainText('Delayed')
-  await expect(page.getByText('Unavailable over 24 hours')).toBeVisible()
+  await expect(page.getByRole('button', {name:'Retry prices'})).toBeVisible()
+  await expect(page.getByTestId('source')).toContainText('Published snapshot')
 })
 test('Market brief, asset deep link, guide and promotion', async ({ page }) => {
   await serveMarketQuotes(page)
@@ -167,7 +168,7 @@ test('Flat and missing changes are excluded from both mover lists',async({page})
 })
 
 test('Live quotes retain their timestamp through an outage and recover on the next refresh', async ({page})=>{
-  const start = new Date('2026-12-01T12:00:00Z')
+  const start = new Date()
   await page.clock.install({time:start})
   let offline=false
   let price=100
@@ -181,7 +182,8 @@ test('Live quotes retain their timestamp through an outage and recover on the ne
   const originalTime=(await source.innerText()).split(' · ')[1]
   offline=true
   await page.clock.fastForward('11:00')
-  await expect(source).toHaveText('Delayed · '+originalTime)
+  await expect(source).toContainText(originalTime)
+  await expect(source).toContainText('Delayed')
   await expect(page.locator('.quotes tbody')).toContainText('$100.00')
   offline=false
   price=125
@@ -238,6 +240,56 @@ test('First visit during an outage, automatic retry, and offline reload', async 
   const stamp = (await source.innerText()).split(' · ')[1]
   offline = true
   await page.reload()
-  await expect(source).toHaveText('Delayed · ' + stamp)
+  await expect(source).toContainText('Browser cache · ' + stamp)
   await expect(page.locator('.quotes tbody')).toContainText('$321.00')
+})
+
+test('Older successful responses preserve cache, baseline and newer observations until retry', async ({page}) => {
+  const now = Date.now()
+  await page.clock.install({time: new Date(now)})
+  const coin = (price: number, time: number) => ({name:'Bitcoin', symbol:'BTC', price, change:0, updated:new Date(time).toISOString()})
+  const cached = coin(100, now - 120000)
+  const baseline = coin(110, now - 60000)
+  const later = {time: now, price: 115}
+  await page.addInitScript(seed => {
+    localStorage.setItem('crypto-price-trail-provider-quotes-v1', JSON.stringify([seed.cached]))
+    localStorage.setItem('crypto-price-trail-last-visit', JSON.stringify({ savedAt:seed.baseline.updated, coins:[seed.baseline] }))
+    localStorage.setItem('crypto-price-trail-observations', JSON.stringify({BTC:[{time:seed.later.time-180000,price:95},seed.later]}))
+  }, {cached, baseline, later})
+  let response = coin(50, now - 180000)
+  await page.route('**/api/public/market', r => r.fulfill({json:[response]}))
+  await page.goto('/')
+  await expect(page.getByRole('button', {name:'Retry prices'})).toBeVisible()
+  await expect(page.locator('.quotes tbody')).toContainText('$100.00')
+  const stored = (key: string) => page.evaluate(k => JSON.parse(localStorage.getItem('crypto-price-trail-'+k)!), key)
+  expect(await stored('provider-quotes-v1')).toEqual([cached])
+  expect((await stored('last-visit')).coins[0].updated).toBe(baseline.updated)
+  expect((await stored('observations')).BTC.at(-1)).toEqual(later)
+  response = coin(112, now - 30000)
+  await page.getByRole('button', {name:'Retry prices'}).click()
+  await expect(page.locator('.quotes tbody')).toContainText('$112.00')
+  expect((await stored('observations')).BTC.at(-1)).toEqual(later)
+  response = coin(120, now + 1000)
+  await page.clock.fastForward(300000)
+  await expect(page.locator('.quotes tbody')).toContainText('$120.00')
+  expect((await stored('provider-quotes-v1'))[0].updated).toBe(response.updated)
+  expect((await stored('observations')).BTC.slice(-2)).toEqual([later, {time:now+1000,price:120}])
+})
+
+test('Published quotes establish the outage visit and filtered watchlist recovers', async ({page}) => {
+  await page.route('**/api/public/market', r => r.fulfill({status:503}))
+  await page.goto('/')
+  await expect(page.getByRole('button', {name:'Retry prices'})).toBeVisible()
+  const baseline = await page.evaluate(() => JSON.parse(localStorage.getItem('crypto-price-trail-last-visit')!))
+  expect(baseline.coins.length).toBeGreaterThan(0)
+  await page.getByTestId('star-BTC').click()
+  await page.getByTestId('tab-Watchlist').click()
+  await page.getByTestId('asset-search').fill('ethereum')
+  await expect(page.getByText('No matching assets for these filters.')).toBeVisible()
+  await page.getByRole('button', {name:'Clear filters'}).click()
+  await expect(page.getByTestId('select-BTC')).toBeVisible()
+  const btc = baseline.coins.find((c: {symbol:string}) => c.symbol === 'BTC')
+  await page.route('**/api/public/market', r => r.fulfill({json:[{...btc,name:'Bitcoin',price:btc.price*1.1,updated:new Date().toISOString()}]}))
+  await page.reload()
+  await expect(page.getByTestId('return-brief')).toContainText('+10.00%')
 })

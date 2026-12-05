@@ -14,7 +14,7 @@ const quotes = [
     change30d: 4,
     supply: 10,
     tags: ['payments'],
-    updated: '2026-12-03T09:00:00Z',
+    updated: new Date().toISOString(),
   },
   {
     name: 'Ethereum',
@@ -27,7 +27,7 @@ const quotes = [
     change30d: 1,
     supply: 40,
     tags: ['smart-contracts'],
-    updated: '2026-12-03T09:00:00Z',
+    updated: new Date().toISOString(),
   },
 ]
 
